@@ -29,6 +29,8 @@ import AdminLayout from '../layouts/AdminLayout';
 import AdminEmployeesPage from '../pages/admin/AdminEmployeesPage';
 import AdminInvitationsPage from '../pages/admin/AdminInvitationsPage';
 
+import RegisterInvitedUserPage from '../pages/auth/RegisterInvitedUserPage';
+
 // =====================================================================================
 // Main Component
 
@@ -50,6 +52,11 @@ function AppRoutes() {
                 <Route
                     path="*"
                     element={<NotFoundPage />}
+                />
+
+                <Route
+                    path="/register/invitation"
+                    element={<RegisterInvitedUserPage />}
                 />
 
             </Route>

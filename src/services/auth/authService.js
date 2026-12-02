@@ -29,11 +29,35 @@ async function me(token) {
 }
 
 // =====================================================================================
+// Invited User Registration
+
+async function registerInvitedUser(data) {
+
+    const payload = {
+        token: data.token,
+        nome: data.nome,
+        sobrenome: data.sobrenome,
+        data_nascimento: data.data_nascimento,
+        email: data.email,
+        password: data.password
+    };
+
+    const response = await api.post(
+        '/invitations/register',
+        payload
+    );
+
+    return response.data;
+
+}
+
+// =====================================================================================
 // Export
 
 const authService = {
     login,
-    me
+    me,
+    registerInvitedUser
 };
 
 export default authService;
