@@ -7,6 +7,8 @@ import {
 } from 'react-router-dom';
 
 import PublicLayout from '../layouts/PublicLayout';
+import AdminLayout from '../layouts/AdminLayout';
+import EmployeeLayout from '../layouts/EmployeeLayout';
 
 import ProtectedRoute from './ProtectedRoute';
 
@@ -15,23 +17,18 @@ import NotFoundPage from '../pages/public/NotFoundPage';
 
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterCompanyPage from '../pages/auth/RegisterCompanyPage';
+import RegisterInvitedUserPage from '../pages/auth/RegisterInvitedUserPage';
 import AccessDeniedPage from '../pages/auth/AccessDeniedPage';
 
 import SelectCompanyPage from '../pages/auth/SelectCompanyPage';
 import NoMembershipPage from '../pages/auth/NoMembershipPage';
+import MyInvitationsPage from '../pages/auth/MyInvitationsPage';
 
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
-
-import EmployeeDashboardPage from '../pages/employee/EmployeeDashboardPage';
-
-import AdminLayout from '../layouts/AdminLayout';
-
 import AdminEmployeesPage from '../pages/admin/AdminEmployeesPage';
 import AdminInvitationsPage from '../pages/admin/AdminInvitationsPage';
 
-import RegisterInvitedUserPage from '../pages/auth/RegisterInvitedUserPage';
-
-import MyInvitationsPage from '../pages/auth/MyInvitationsPage';
+import EmployeeDashboardPage from '../pages/employee/EmployeeDashboardPage';
 
 // =====================================================================================
 // Main Component
@@ -138,10 +135,14 @@ function AppRoutes() {
                 }
             >
 
-                <Route
-                    path="/employee/dashboard"
-                    element={<EmployeeDashboardPage />}
-                />
+                <Route element={<EmployeeLayout />}>
+
+                    <Route
+                        path="/employee/dashboard"
+                        element={<EmployeeDashboardPage />}
+                    />
+
+                </Route>
 
             </Route>
 

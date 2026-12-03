@@ -7,6 +7,7 @@ import {
     LayoutDashboard,
     Users,
     Mail,
+    Send,
     ArrowLeftRight,
     LogOut,
     X
@@ -31,9 +32,9 @@ const navigationItems = [
         icon: Users
     },
     {
-        label: 'Convites',
+        label: 'Convites enviados',
         to: '/admin/invitations',
-        icon: Mail
+        icon: Send
     }
 ];
 
@@ -55,12 +56,14 @@ function AdminSidebar({ isOpen, onClose }) {
             {/* Mobile Overlay */}
 
             {isOpen && (
+
                 <button
                     type="button"
                     aria-label="Fechar menu"
                     onClick={onClose}
                     className="fixed inset-0 z-40 bg-black/40 lg:hidden"
                 />
+
             )}
 
             {/* Sidebar */}
@@ -104,7 +107,7 @@ function AdminSidebar({ isOpen, onClose }) {
 
                 {/* Logo */}
 
-                <div className="relative flex items-center justify-center px-6 py-8">
+                <div className="relative flex shrink-0 items-center justify-center px-6 py-8">
 
                     <img
                         src={logo}
@@ -118,28 +121,34 @@ function AdminSidebar({ isOpen, onClose }) {
                         aria-label="Fechar menu"
                         className="absolute right-3 top-3 lg:hidden"
                     >
+
                         <X size={22} />
+
                     </button>
 
                 </div>
 
                 {/* Company Information */}
 
-                <div className="relative mx-5 mb-6 border-b border-white/15 pb-5">
+                <div className="relative mx-5 mb-6 shrink-0 border-b border-white/15 pb-5">
 
                     <p className="text-xs uppercase tracking-widest text-white/50">
+
                         Empresa selecionada
+
                     </p>
 
-                    <p className="mt-2 break-words text-sm font-semibold">
+                    <p className="mt-2 wrap-break-word text-sm font-semibold">
+
                         {activeMembership.company_name}
+
                     </p>
 
                 </div>
 
                 {/* Navigation */}
 
-                <nav className="relative flex-1 space-y-2 px-4">
+                <nav className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4">
 
                     {navigationItems.map(item => {
 
@@ -170,13 +179,38 @@ function AdminSidebar({ isOpen, onClose }) {
                             </NavLink>
 
                         );
+
                     })}
+
+                    {/* Personal Account Navigation */}
+
+                    <div className="mt-5 border-t border-white/15 pt-5">
+
+                        <p className="mb-3 px-4 text-xs uppercase tracking-widest text-white/50">
+
+                            Minha conta
+
+                        </p>
+
+                        <NavLink
+                            to="/my-invitations"
+                            onClick={onClose}
+                            className="flex items-center gap-4 rounded-xl border-l-4 border-transparent px-4 py-3.5 text-sm font-medium transition-colors hover:bg-white/10"
+                        >
+
+                            <Mail size={22} />
+
+                            Meus convites
+
+                        </NavLink>
+
+                    </div>
 
                 </nav>
 
                 {/* Bottom Actions */}
 
-                <div className="relative space-y-2 p-4">
+                <div className="relative shrink-0 space-y-2 p-4">
 
                     {memberships.length > 1 && (
 
@@ -211,7 +245,9 @@ function AdminSidebar({ isOpen, onClose }) {
             </aside>
 
         </>
+
     );
+
 }
 
 // =====================================================================================

@@ -11,10 +11,12 @@ import {
     ShieldCheck,
     UserRound,
     ArrowRight,
-    LogOut
+    LogOut,
+    Mail
 } from 'lucide-react';
 
 import Logo from '../../components/common/Logo';
+import Button from '../../components/ui/Button';
 
 import useAuth from '../../hooks/useAuth';
 
@@ -54,13 +56,16 @@ function SelectCompanyPage() {
             getAuthenticatedRoute(memberships, membership),
             { replace: true }
         );
+
     }
 
     // =================================================================================
     // Membership Validation
 
     if (memberships.length <= 1) {
+
         return (
+
             <Navigate
                 to={getAuthenticatedRoute(
                     memberships,
@@ -68,13 +73,16 @@ function SelectCompanyPage() {
                 )}
                 replace
             />
+
         );
+
     }
 
     // =================================================================================
     // Page Content
 
     return (
+
         <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-background">
 
             {/* Decorative Background */}
@@ -127,11 +135,15 @@ function SelectCompanyPage() {
                     <LogOut size={18} />
 
                     <span className="hidden sm:inline">
+
                         Sair da plataforma
+
                     </span>
 
                     <span className="sm:hidden">
+
                         Sair
+
                     </span>
 
                 </button>
@@ -153,7 +165,9 @@ function SelectCompanyPage() {
                     </div>
 
                     <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
+
                         Seleção empresarial
+
                     </p>
 
                     <h1 className="text-3xl font-extrabold sm:text-4xl">
@@ -161,14 +175,18 @@ function SelectCompanyPage() {
                         Bem-vindo,{' '}
 
                         <span className="text-brand-teal">
+
                             {user.nome}!
+
                         </span>
 
                     </h1>
 
                     <p className="mt-4 max-w-md leading-relaxed text-muted">
+
                         Você possui mais de um vínculo empresarial.
                         Selecione a empresa que deseja acessar neste momento.
+
                     </p>
 
                 </div>
@@ -215,7 +233,7 @@ function SelectCompanyPage() {
 
                                 <div className="min-w-0 flex-1">
 
-                                    <h2 className="break-words text-base font-bold text-brand-navy sm:text-lg">
+                                    <h2 className="wrap-break-word text-base font-bold text-brand-navy sm:text-lg">
 
                                         {membership.company_name}
 
@@ -242,8 +260,34 @@ function SelectCompanyPage() {
                                 />
 
                             </button>
+
                         );
+
                     })}
+
+                </div>
+
+                {/* Personal Invitations */}
+
+                <div className="mt-8 border-t border-border pt-6 text-center">
+
+                    <p className="mb-4 text-sm text-muted">
+
+                        Recebeu um novo convite empresarial?
+
+                    </p>
+
+                    <Button
+                        to="/my-invitations"
+                        variant="secondary"
+                        className="w-full sm:w-auto"
+                    >
+
+                        <Mail size={18} />
+
+                        Consultar meus convites
+
+                    </Button>
 
                 </div>
 
@@ -257,7 +301,9 @@ function SelectCompanyPage() {
                     />
 
                     <p>
+
                         Seus acessos são protegidos e vinculados a cada empresa.
+
                     </p>
 
                 </div>
@@ -265,7 +311,9 @@ function SelectCompanyPage() {
             </section>
 
         </main>
+
     );
+
 }
 
 // =====================================================================================

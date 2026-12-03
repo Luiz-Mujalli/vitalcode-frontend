@@ -4,6 +4,8 @@
 
 A aplicação React é a camada de apresentação da VitalCode. Consome a API REST e não acessa diretamente o banco de dados. Este documento distingue a arquitetura existente das decisões previstas para os próximos módulos.
 
+A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais.
+
 ## 2. Organização e dependências
 
 A estrutura combina separação por responsabilidade com subdivisões por domínio em services, validators e componentes especializados. Páginas compõem componentes, coordenam interações e utilizam services. Services utilizam o cliente HTTP compartilhado. Componentes genéricos de UI não devem depender de regras de negócio específicas.
@@ -23,7 +25,13 @@ Novas subdivisões devem ser introduzidas quando houver responsabilidades concre
 
 ## 3. Sessão e autorização
 
-O AuthProvider mantém usuário, vínculos, identificador do vínculo ativo, estado de carregamento e erro de sessão. O vínculo ativo é derivado dos vínculos disponíveis. A restauração consulta a identidade autenticada na API e resolve o vínculo selecionado. O logout remove os dados locais de sessão; respostas de autenticação inválida podem acionar o evento `vitalcode:unauthorized`.
+O AuthProvider mantém usuário, vínculos, identificador do vínculo ativo, estado de carregamento e erro de sessão. O vínculo ativo é derivado dos vínculos disponíveis.
+
+A restauração consulta a identidade autenticada na API e resolve o vínculo selecionado. O logout remove os dados locais de sessão; respostas de autenticação inválida podem acionar o evento `vitalcode:unauthorized`.
+
+A operação `refreshSession` permite consultar novamente a identidade e os vínculos autenticados, sincronizando o contexto após alterações confirmadas pela API.
+
+### 3.1. Resolução do contexto empresarial
 
 ```mermaid
 flowchart TD
@@ -41,17 +49,46 @@ flowchart TD
     H -->|Outro| K[Acesso negado]
 ```
 
-`ProtectedRoute` controla a navegação conforme autenticação, vínculo e papel. `getAuthenticatedRoute` centraliza a escolha do destino autenticado. Nenhum controle no navegador substitui a autorização da API. O armazenamento local de sessão deve ser avaliado quanto à exposição a scripts maliciosos e à estratégia futura de autenticação.
+`ProtectedRoute` controla a navegação conforme autenticação, vínculo e papel. `getAuthenticatedRoute` centraliza a escolha do destino autenticado padrão.
+
+Fluxos específicos, como o login originado de um convite, podem direcionar o usuário para o gerenciamento de convites recebidos, independentemente da quantidade de vínculos existentes.
+
+### 3.2. Identidade global e contexto empresarial
+
+A arquitetura distingue funcionalidades pertencentes à identidade autenticada de funcionalidades condicionadas ao vínculo empresarial ativo.
+
+| Contexto | Responsabilidades |
+| --- | --- |
+| Identidade global | Sessão, dados do usuário e convites pessoais recebidos. |
+| Contexto empresarial | Empresa selecionada, papel, permissões e funcionalidades associadas ao vínculo. |
+
+A rota `/my-invitations` exige autenticação, mas não exige vínculo empresarial ativo nem papel específico.
+
+As rotas administrativas e do colaborador exigem um vínculo ativo com o papel correspondente.
+
+Nenhum controle no navegador substitui a autorização da API. O armazenamento local de sessão deve ser avaliado quanto à exposição a scripts maliciosos e à estratégia futura de autenticação.
 
 ## 4. Integração HTTP e estados de interface
 
-Os services encapsulam os endpoints por domínio. As páginas devem tratar carregamento, sucesso, ausência de dados e erros. Consultas que acompanham o ciclo de vida da página podem utilizar `AbortController`, como ocorre na listagem administrativa de convites. Operações de escrita devem evitar submissões duplicadas e atualizar os dados exibidos após confirmação da API.
+Os services encapsulam os endpoints por domínio. As páginas devem tratar carregamento, sucesso, ausência de dados e erros.
+
+Consultas que acompanham o ciclo de vida da página podem utilizar `AbortController`, como ocorre na listagem administrativa de convites.
+
+Operações de escrita devem evitar submissões duplicadas e atualizar os dados exibidos após confirmação da API.
+
+Os fluxos de gerenciamento de convites utilizam estados de processamento e notificações para comunicar o resultado das operações ao usuário.
+
+A aceitação de um convite exige atenção à sincronização da sessão, pois a confirmação da operação de escrita e a atualização dos dados autenticados são etapas distintas.
+
+Uma falha na atualização da sessão não implica necessariamente falha na operação de negócio anteriormente confirmada pela API.
 
 Os validadores locais melhoram a experiência, sem substituir os schemas do backend. Os contratos devem ser conferidos antes de implementar novos fluxos.
 
 ## 5. Convites empresariais
 
-A emissão administrativa e a geração do link já estão implementadas. O fluxo a seguir representa a integração planejada para o destinatário:
+A emissão administrativa, a geração do link, o cadastro por convite e o gerenciamento dos convites recebidos estão integrados à interface.
+
+### 5.1. Fluxo de ingresso empresarial
 
 ```mermaid
 flowchart TD
@@ -67,35 +104,173 @@ flowchart TD
     F -->|Recusar| J[Atualizar lista]
 ```
 
-O cadastro não equivale à aceitação. A página de convites recebidos deve exigir autenticação, mas não um vínculo prévio. Expiração, titularidade e elegibilidade são verificadas no backend. O token original não deve ser registrado em logs.
+O cadastro não equivale à aceitação. A criação da identidade e a associação empresarial constituem operações distintas.
 
-## 6. Ficha clínica e credenciais — integração planejada
+O destinatário deve estar autenticado para consultar e processar seus convites. A aceitação e a recusa dependem de uma decisão explícita do usuário.
 
-A ficha clínica pertence à identidade global do colaborador. A gestão administrativa deve apresentar somente informações autorizadas, como a completude, sem expor o conteúdo clínico individual. A completude é determinada pela API, não representa avaliação de saúde ou aptidão e não exige conhecimento do tipo sanguíneo.
+Expiração, titularidade, estado do convite e elegibilidade são verificados no backend. O token original não deve ser registrado em logs.
+
+### 5.2. Acesso aos convites pessoais
+
+O gerenciamento de convites recebidos pertence à identidade global do usuário, não ao vínculo empresarial selecionado.
+
+A interface disponibiliza pontos de acesso nos seguintes ambientes:
+
+- Página de ausência de vínculo empresarial.
+- Página de seleção empresarial.
+- Sidebar administrativa.
+- Sidebar do colaborador.
+- Dashboard do colaborador.
+- Fluxo de autenticação originado de um convite.
+
+Essa organização permite que usuários já vinculados a uma empresa recebam e processem convites de outros contextos empresariais.
+
+### 5.3. Separação de responsabilidades
+
+Os convites enviados pertencem ao contexto administrativo da empresa.
+
+Os convites recebidos pertencem à identidade autenticada do destinatário.
+
+A separação entre essas responsabilidades é representada pelas rotas `/admin/invitations` e `/my-invitations`, respectivamente.
+
+A interface não deve permitir que a seleção de uma empresa altere a identidade utilizada pela API para determinar os convites pessoais disponíveis.
+
+## 6. Ambientes autenticados e navegação
+
+### 6.1. Layouts especializados
+
+A aplicação possui layouts independentes para os ambientes administrativo e do colaborador.
+
+```mermaid
+flowchart TD
+    A[ProtectedRoute] --> B{Papel do vínculo ativo}
+    B -->|admin| C[AdminLayout]
+    B -->|employee| D[EmployeeLayout]
+    C --> E[AdminHeader]
+    C --> F[AdminSidebar]
+    C --> G[Outlet administrativo]
+    D --> H[EmployeeHeader]
+    D --> I[EmployeeSidebar]
+    D --> J[Outlet do colaborador]
+    G --> K[Páginas administrativas]
+    J --> L[Páginas do colaborador]
+```
+
+Cada layout concentra a estrutura compartilhada de navegação e apresentação de seu respectivo ambiente.
+
+Os componentes de cabeçalho apresentam informações da identidade autenticada. As sidebars apresentam a empresa selecionada, os destinos disponíveis e as ações de troca de contexto e encerramento da sessão.
+
+Os layouts utilizam o identificador do vínculo ativo como chave do `Outlet`, permitindo reinicializar a árvore de páginas quando ocorre uma alteração do contexto empresarial.
+
+### 6.2. Ambiente administrativo
+
+O ambiente administrativo contempla:
+
+- Dashboard administrativo.
+- Listagem e pesquisa de colaboradores.
+- Emissão e acompanhamento de convites empresariais.
+- Acesso aos convites pessoais do administrador.
+- Troca de contexto empresarial, quando aplicável.
+
+As funcionalidades administrativas devem respeitar o isolamento entre empresas e as permissões verificadas pela API.
+
+### 6.3. Ambiente do colaborador
+
+O ambiente do colaborador contempla:
+
+- Dashboard personalizado com informações da sessão.
+- Identificação da empresa e do papel no vínculo ativo.
+- Exibição do cargo, quando disponibilizado pela API.
+- Acesso aos convites pessoais.
+- Navegação responsiva.
+- Troca de contexto empresarial, quando aplicável.
+
+O dashboard utiliza os dados disponíveis no contexto de autenticação, evitando requisições adicionais destinadas exclusivamente à apresentação dessas informações.
+
+A ficha clínica e as credenciais emergenciais possuem pontos de acesso visualmente identificados, mas permanecem indisponíveis até a implementação das respectivas páginas e integrações.
+
+Indicadores clínicos e estados de credenciais não devem ser simulados como dados reais.
+
+### 6.4. Reutilização e evolução
+
+Os layouts especializados compartilham componentes genéricos de interface, tokens visuais e o contexto de autenticação.
+
+A manutenção de componentes específicos para cada papel permite evoluir as responsabilidades de cada ambiente sem introduzir abstrações prematuras.
+
+A extração futura de componentes estruturais compartilhados poderá ser considerada conforme a evolução e a identificação de padrões efetivamente comuns.
+
+## 7. Ficha clínica e credenciais — integração planejada
+
+A ficha clínica pertence à identidade global do colaborador. A gestão administrativa deve apresentar somente informações autorizadas, como a completude, sem expor o conteúdo clínico individual.
+
+A completude é determinada pela API, não representa avaliação de saúde ou aptidão e não exige conhecimento do tipo sanguíneo.
 
 A interface deverá distinguir campos não respondidos de respostas explícitas de ausência ou desconhecimento, respeitando os contratos de validação existentes. Indicadores percentuais devem ser definidos em conjunto com as regras do backend.
 
-Cada vínculo admite até duas credenciais ativas. A interface deverá representar os estados retornados pela API e permitir emissão e revogação conforme as permissões. A distinção visual entre usual e reserva deverá respeitar os metadados efetivamente disponíveis; não se presume um campo de tipo ainda não confirmado.
+Cada vínculo admite até duas credenciais ativas. A interface deverá representar os estados retornados pela API e permitir emissão e revogação conforme as permissões.
 
-O token original é disponibilizado na emissão e não é recuperável pela listagem. A geração e o download do crachá deverão considerar essa restrição. Credenciais revogadas não podem ser reativadas; uma substituição exige nova emissão. A consulta emergencial depende das validações de estado realizadas pelo backend.
+A distinção visual entre usual e reserva deverá respeitar os metadados efetivamente disponíveis; não se presume um campo de tipo ainda não confirmado.
 
-## 7. Identidade visual e acessibilidade
+O token original é disponibilizado na emissão e não é recuperável pela listagem. A geração e o download do crachá deverão considerar essa restrição.
 
-Os tokens definidos em `src/styles/global.css` centralizam a paleta, tipografia e gradientes. Componentes de UI devem preservar consistência visual, estados de foco, rótulos acessíveis e comportamento responsivo. Protótipos orientam a apresentação, mas não definem contratos de dados nem permissões.
+Credenciais revogadas não podem ser reativadas; uma substituição exige nova emissão. A consulta emergencial depende das validações de estado realizadas pelo backend.
 
-## 8. Build e evolução
+## 8. Identidade visual e acessibilidade
+
+Os tokens definidos em `src/styles/global.css` centralizam a paleta, tipografia e gradientes.
+
+Componentes de UI devem preservar consistência visual, estados de foco, rótulos acessíveis e comportamento responsivo.
+
+Os ambientes administrativo e do colaborador utilizam a mesma identidade visual, com menus laterais adaptáveis a dispositivos móveis, cabeçalhos contextualizados e componentes de apresentação reutilizáveis.
+
+Funcionalidades ainda indisponíveis devem ser identificadas de maneira explícita, evitando direcionamentos para rotas inexistentes ou estados fictícios.
+
+Protótipos orientam a apresentação, mas não definem contratos de dados nem permissões.
+
+## 9. Build e evolução
 
 O Vite produz a distribuição estática em `dist/`. O código-fonte, lockfile e configurações são versionados; dependências instaladas, arquivos locais de ambiente e artefatos de build devem permanecer fora do Git.
 
-A evolução prevê carregamento de páginas sob demanda, análise do tamanho dos bundles, testes automatizados e integração contínua. O futuro deploy deverá utilizar HTTPS, configurar CORS e encaminhar rotas da SPA ao documento de entrada quando aplicável.
+A validação atual utiliza análise estática com ESLint, build de produção e testes funcionais manuais em ambiente local.
 
-## 9. Segurança e limites
+A evolução prevê carregamento de páginas sob demanda, análise do tamanho dos bundles, testes automatizados e integração contínua.
 
-O frontend é um ambiente não confiável para decisões de autorização. Variáveis públicas de ambiente não devem conter segredos. A consulta emergencial utiliza credencial de posse, não identificação do socorrista. A futura tela pública deve evitar persistência desnecessária de dados clínicos, exposição de tokens a terceiros e recursos de rastreamento incompatíveis com sua finalidade.
+O futuro deploy deverá utilizar HTTPS, configurar CORS e encaminhar rotas da SPA ao documento de entrada quando aplicável.
+
+## 10. Segurança e limites
+
+O frontend é um ambiente não confiável para decisões de autorização. Variáveis públicas de ambiente não devem conter segredos.
+
+A proteção de rotas e a organização da interface não impedem que requisições sejam realizadas diretamente contra a API. O backend permanece responsável pela validação da identidade, dos vínculos, dos papéis e da titularidade dos recursos.
+
+Os fluxos de convites devem preservar a separação entre a identidade autenticada e o contexto empresarial selecionado.
+
+Tokens de convite devem ser tratados como informações sensíveis. Sua exposição em URLs exige atenção ao histórico de navegação, logs, compartilhamento de links e referências encaminhadas a terceiros.
+
+A consulta emergencial utiliza credencial de posse, não identificação do socorrista. A futura tela pública deve evitar persistência desnecessária de dados clínicos, exposição de tokens a terceiros e recursos de rastreamento incompatíveis com sua finalidade.
 
 O MVP é destinado a dados fictícios. A adequação à LGPD e a segurança operacional exigem avaliação adicional antes de qualquer utilização real.
 
-## 10. Referências internas
+## 11. Validação e homologação
+
+A validação funcional realizada durante o desenvolvimento contempla:
+
+- Autenticação e restauração de sessão.
+- Seleção e troca de contexto empresarial.
+- Restrições de navegação conforme o papel.
+- Emissão e processamento de convites empresariais.
+- Cadastro de usuários convidados.
+- Atualização dos vínculos após aceitação de convites.
+- Isolamento dos convites pessoais entre usuários.
+- Navegação administrativa e do colaborador.
+- Responsividade dos ambientes autenticados.
+- Análise estática e build de produção.
+
+Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações deverão integrar a homologação final.
+
+Os testes manuais realizados não substituem testes automatizados, auditorias de segurança ou avaliações de conformidade.
+
+## 12. Referências internas
 
 - [README do frontend](../README.md)
 - [VitalCode Backend](https://github.com/Luiz-Mujalli/vitalcode-backend)

@@ -17,7 +17,7 @@ A solução integra vínculos profissionais, fichas clínicas individuais e cred
 
 A aplicação é organizada por responsabilidades e domínios, com componentes reutilizáveis, gerenciamento centralizado de sessão e navegação condicionada ao vínculo empresarial.
 
-**Status:** MVP em desenvolvimento. A base institucional, a autenticação e as funcionalidades administrativas iniciais estão implementadas e validadas localmente. Os fluxos do colaborador e de consulta emergencial estão em evolução.
+**Status:** MVP em desenvolvimento. A base institucional, a autenticação, a gestão administrativa, os fluxos de convites empresariais e a estrutura da área do colaborador estão implementados e validados localmente. A integração da ficha clínica, das credenciais digitais e da consulta emergencial constitui a próxima etapa do desenvolvimento.
 
 **API:** [VitalCode | Backend](https://github.com/Luiz-Mujalli/vitalcode-backend).
 
@@ -28,17 +28,19 @@ A aplicação é organizada por responsabilidades e domínios, com componentes r
 | Institucional | Landing page, apresentação da solução e navegação pública. | Implementado |
 | Identidade | Cadastro empresarial, login, restauração de sessão e logout. | Implementado |
 | Gestão multiempresa | Seleção de vínculo, redirecionamento por papel e proteção de rotas. | Implementado |
-| Administração | Layout administrativo, visão geral, listagem e pesquisa de colaboradores. | Implementado |
+| Administração | Layout responsivo, visão geral, listagem e pesquisa de colaboradores. | Implementado |
 | Convites empresariais | Emissão de convites, cópia do link e histórico administrativo. | Implementado |
-| Cadastro por convite | Cadastro de usuários convidados. | Planejado |
-| Convites recebidos | Listagem, aceitação, recusa e atualização da sessão. | Planejado |
-| Área do colaborador | Dashboard, navegação e acompanhamento de informações individuais. | Em desenvolvimento |
+| Cadastro por convite | Cadastro de usuários convidados, com validação do token e direcionamento para autenticação. | Implementado |
+| Convites recebidos | Listagem, aceitação, recusa, confirmação de ações e atualização da sessão. | Implementado |
+| Área do colaborador | Layout responsivo, dashboard personalizado, informações do vínculo e navegação individual. | Implementado |
 | Ficha clínica | Preenchimento progressivo, edição e acompanhamento de completude. | Planejado |
 | Credenciais emergenciais | Emissão, acompanhamento e revogação de até duas credenciais por vínculo. | Planejado |
 | Consulta emergencial | Visualização pública das informações autorizadas por token. | Planejado |
 | Gestão de vínculos | Integração do desligamento de colaboradores e seus efeitos. | Planejado |
 
 Os estados acima referem-se exclusivamente ao frontend; funcionalidades disponíveis na API não implicam integração concluída na interface.
+
+A área do colaborador já utiliza informações reais da sessão autenticada. Os acessos à ficha clínica e às credenciais permanecem indisponíveis até a conclusão de suas respectivas integrações.
 
 ## Arquitetura
 
@@ -74,7 +76,40 @@ flowchart TD
 
 A sessão mantém a identidade autenticada, os vínculos retornados pela API e o vínculo selecionado. Usuários com um único vínculo são direcionados automaticamente; múltiplos vínculos podem exigir seleção empresarial. A ausência de vínculo possui tratamento próprio.
 
-A proteção de rotas verifica a sessão e o papel no vínculo ativo. Essas verificações organizam a navegação, mas não substituem a autorização realizada pela API.
+A proteção de rotas verifica a sessão e, quando necessário, o papel no vínculo ativo. Essas verificações organizam a navegação, mas não substituem a autorização realizada pela API.
+
+Funcionalidades associadas à identidade global, como o gerenciamento de convites recebidos, podem ser acessadas independentemente da existência de um vínculo empresarial ativo.
+
+### Gerenciamento de convites
+
+A emissão administrativa de convites permite o ingresso de novos usuários na plataforma ou a associação de usuários existentes a outros contextos empresariais.
+
+O cadastro por convite não implica aceitação automática. Após a autenticação, o destinatário pode consultar seus convites e decidir explicitamente pela aceitação ou recusa.
+
+A aceitação de um convite é seguida pela sincronização da sessão com a API, permitindo atualizar os vínculos disponíveis e os destinos de navegação.
+
+```mermaid
+flowchart TD
+    A[Emissão administrativa] --> B[Link de convite]
+    B --> C{Possui conta?}
+    C -->|Não| D[Cadastro por convite]
+    D --> E[Login]
+    C -->|Sim| E
+    E --> F[Convites recebidos]
+    F --> G{Decisão do usuário}
+    G -->|Aceitar| H[Atualização do vínculo pela API]
+    H --> I[Sincronização da sessão]
+    I --> J[Navegação autenticada]
+    G -->|Recusar| K[Atualização da listagem]
+```
+
+### Separação dos ambientes autenticados
+
+A aplicação possui layouts especializados para administradores e colaboradores, com componentes de navegação, cabeçalhos e dashboards adequados às responsabilidades de cada papel.
+
+Ambos os ambientes compartilham a identidade visual, os componentes genéricos de interface e o contexto centralizado de autenticação.
+
+O gerenciamento de convites pessoais permanece independente do contexto empresarial selecionado, permitindo acesso a partir dos diferentes ambientes autenticados.
 
 ### Centralização da comunicação HTTP
 
@@ -84,9 +119,13 @@ Os services encapsulam a comunicação com a API. A organização por domínio r
 
 A validação de formulários melhora a experiência do usuário, mas o backend permanece responsável pela validação definitiva, pelas regras de negócio e pela integridade dos dados.
 
+Operações de escrita devem apresentar estados de processamento, tratar falhas e atualizar as informações da interface após confirmação da API.
+
 ### Identidade visual e reutilização
 
 React e Tailwind CSS sustentam a composição de interfaces reutilizáveis. Os estilos globais concentram tokens de cores, tipografia e gradientes da marca. Componentes comuns evitam duplicação de padrões de interação.
+
+Os ambientes administrativo e do colaborador utilizam navegação responsiva, com menus laterais adaptados a dispositivos móveis.
 
 ## Stack tecnológica
 
@@ -98,7 +137,9 @@ React e Tailwind CSS sustentam a composição de interfaces reutilizáveis. Os e
 | React Router | Navegação e proteção de rotas |
 | React Context e hooks | Gerenciamento de sessão |
 | Axios | Comunicação HTTP |
+| React Hook Form | Gerenciamento de formulários |
 | Zod | Validação de formulários |
+| Sonner | Notificações de interface |
 | Lucide React | Iconografia |
 | ESLint | Análise estática |
 
@@ -109,15 +150,19 @@ React e Tailwind CSS sustentam a composição de interfaces reutilizáveis. Os e
 | `/` | Público |
 | `/login` | Público |
 | `/register/company` | Público |
+| `/register/invitation` | Público — cadastro condicionado à validação do convite |
 | `/select-company` | Autenticado |
 | `/no-membership` | Autenticado |
 | `/access-denied` | Autenticado |
+| `/my-invitations` | Autenticado — independente de vínculo empresarial |
 | `/admin/dashboard` | Administrador |
 | `/admin/employees` | Administrador |
 | `/admin/invitations` | Administrador |
-| `/employee/dashboard` | Colaborador — estrutura inicial |
+| `/employee/dashboard` | Colaborador |
 
-A rota `/register/invitation` é utilizada na geração de links administrativos, mas sua página ainda precisa ser implementada.
+As rotas administrativas e do colaborador exigem um vínculo ativo com o papel correspondente.
+
+O acesso aos convites recebidos está disponível para usuários sem vínculo, administradores, colaboradores e usuários com múltiplos vínculos empresariais.
 
 ## Estrutura do projeto
 
@@ -129,11 +174,15 @@ vitalcode-frontend/
 │   ├── components/
 │   │   ├── admin/
 │   │   ├── common/
+│   │   ├── employee/
 │   │   ├── landing/
 │   │   └── ui/
 │   ├── contexts/
 │   ├── hooks/
 │   ├── layouts/
+│   │   ├── AdminLayout.jsx
+│   │   ├── EmployeeLayout.jsx
+│   │   └── PublicLayout.jsx
 │   ├── pages/
 │   │   ├── admin/
 │   │   ├── auth/
@@ -149,8 +198,6 @@ vitalcode-frontend/
 │   ├── styles/
 │   ├── utils/
 │   ├── validators/
-│   │   ├── auth/
-│   │   └── companies/
 │   ├── App.jsx
 │   └── main.jsx
 ├── docs/
@@ -164,6 +211,8 @@ vitalcode-frontend/
 ├── vite.config.js
 └── README.md
 ```
+
+A estrutura apresentada destaca os principais diretórios e pontos de organização da aplicação.
 
 ## Executando localmente
 
@@ -201,10 +250,16 @@ Acesse a URL apresentada pelo Vite no terminal.
 
 - Rotas autenticadas e navegação condicionada ao papel e vínculo empresarial.
 - Tratamento centralizado de sessão e respostas de autenticação inválida.
+- Separação entre funcionalidades da identidade global e do contexto empresarial.
+- Gerenciamento de convites pessoais condicionado à identidade autenticada.
+- Validação de titularidade, expiração e estado dos convites realizada pela API.
+- Aceitação e recusa de convites mediante decisão explícita do destinatário.
 - Separação entre gestão administrativa e conteúdo clínico individual.
 - Validação de entrada na interface, complementada pela validação obrigatória da API.
 
 Variáveis expostas ao cliente pelo Vite não são secretas. Segredos JWT, credenciais de banco e chaves privadas pertencem exclusivamente ao backend. Tokens de convite e credenciais emergenciais devem ser tratados como informações sensíveis e não incluídos em logs ou exemplos públicos.
+
+A proteção de rotas no frontend não constitui uma barreira de autorização suficiente. A API permanece responsável pela verificação de identidade, permissões e acesso aos recursos.
 
 O MVP destina-se à demonstração com dados fictícios. O uso de informações clínicas reais ou a dependência do sistema em emergências exige validação técnica, jurídica e operacional adicional.
 
@@ -216,22 +271,50 @@ A validação atual combina ESLint, build de produção e testes funcionais manu
 | --- | --- |
 | Institucional | Renderização e navegação. |
 | Identidade | Login, cadastro empresarial e logout. |
-| Multiempresa | Seleção empresarial e navegação autenticada. |
+| Multiempresa | Seleção empresarial, troca de contexto e navegação autenticada. |
 | Administração | Dashboard, listagem e pesquisa de colaboradores. |
-| Convites | Geração de links de convite. |
+| Convites enviados | Emissão e geração de links de convite. |
+| Cadastro por convite | Cadastro de usuários convidados e direcionamento para autenticação. |
+| Convites recebidos | Listagem, aceitação, recusa e atualização da sessão. |
+| Isolamento de convites | Verificação de acesso e tentativa de processamento de convites pertencentes a outros usuários. |
+| Área do colaborador | Dashboard personalizado, informações do vínculo e navegação. |
+| Proteção de rotas | Restrições de acesso entre os ambientes administrativo e do colaborador. |
+| Responsividade | Navegação e utilização dos ambientes autenticados em dispositivos móveis. |
 | Refatoração | Resolução de imports e build após reorganização dos domínios. |
+| Qualidade estática | Execução de ESLint e build de produção. |
+
+A homologação de cenários adicionais de falha na comunicação HTTP e sincronização da sessão permanece prevista para a etapa final de testes.
 
 A suíte automatizada de testes de componentes e integração, os testes ponta a ponta e a integração contínua fazem parte da evolução do projeto. A validação local não equivale a uma auditoria de segurança.
 
 ## Roadmap
 
-- [ ] Cadastro por convite e gerenciamento de convites recebidos.
-- [ ] Layout e dashboard funcional do colaborador.
+### Implementado
+
+- [x] Interface institucional e identidade visual.
+- [x] Cadastro empresarial e autenticação.
+- [x] Gerenciamento de sessão e proteção de rotas.
+- [x] Seleção e troca de contexto empresarial.
+- [x] Layout e dashboard administrativo.
+- [x] Listagem e pesquisa de colaboradores.
+- [x] Emissão e gerenciamento administrativo de convites.
+- [x] Cadastro por convite.
+- [x] Listagem, aceitação e recusa de convites recebidos.
+- [x] Sincronização da sessão após atualização de vínculos.
+- [x] Layout e dashboard funcional do colaborador.
+- [x] Acesso aos convites pessoais nos ambientes autenticados.
+
+### Próximas etapas
+
 - [ ] Preenchimento progressivo e atualização da ficha clínica.
+- [ ] Integração dos indicadores de completude clínica ao dashboard.
 - [ ] Emissão, visualização e revogação de credenciais usuais e reservas.
-- [ ] Consulta pública emergencial e integração do desligamento de colaboradores.
+- [ ] Geração e download do crachá digital com QR Code.
+- [ ] Consulta pública emergencial.
+- [ ] Integração do desligamento de colaboradores.
 - [ ] Upload de fotos e evolução dos dados pessoais.
 - [ ] Otimização de bundles, carregamento sob demanda e acessibilidade.
+- [ ] Homologação de cenários adicionais de falha e recuperação.
 - [ ] Testes automatizados, integração contínua e deploy com HTTPS.
 - [ ] Evolução dos controles de segurança e privacidade.
 
