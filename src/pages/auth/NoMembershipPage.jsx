@@ -6,7 +6,8 @@ import { Navigate } from 'react-router-dom';
 import {
     Building2,
     RefreshCw,
-    LogOut
+    LogOut,
+    Mail
 } from 'lucide-react';
 
 import { useState } from 'react';
@@ -120,10 +121,13 @@ function NoMembershipPage() {
                 </h2>
 
                 <p className="mt-3 text-sm leading-relaxed text-muted">
+
                     Sua conta está cadastrada na VitalCode,
                     mas ainda não possui um vínculo empresarial ativo.
-                    Entre em contato com o administrador da sua empresa
-                    para verificar seu acesso.
+                    Consulte seus convites recebidos ou entre em contato
+                    com o administrador da sua empresa para verificar
+                    seu acesso.
+
                 </p>
 
                 {/* Actions */}
@@ -131,6 +135,19 @@ function NoMembershipPage() {
                 <div className="mt-8 flex flex-col gap-3">
 
                     <Button
+                        to="/my-invitations"
+                        className="w-full"
+                        disabled={isRefreshing}
+                    >
+
+                        <Mail size={18} />
+
+                        Consultar meus convites
+
+                    </Button>
+
+                    <Button
+                        variant="secondary"
                         onClick={handleRefresh}
                         isLoading={isRefreshing}
                         className="w-full"
@@ -145,6 +162,7 @@ function NoMembershipPage() {
                     <Button
                         variant="secondary"
                         onClick={logout}
+                        disabled={isRefreshing}
                         className="w-full"
                     >
 

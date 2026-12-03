@@ -31,6 +31,8 @@ import AdminInvitationsPage from '../pages/admin/AdminInvitationsPage';
 
 import RegisterInvitedUserPage from '../pages/auth/RegisterInvitedUserPage';
 
+import MyInvitationsPage from '../pages/auth/MyInvitationsPage';
+
 // =====================================================================================
 // Main Component
 
@@ -90,6 +92,11 @@ function AppRoutes() {
                 <Route
                     path="/no-membership"
                     element={<NoMembershipPage />}
+                />
+
+                <Route
+                    path="/my-invitations"
+                    element={<MyInvitationsPage />}
                 />
 
             </Route>

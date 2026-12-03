@@ -30,11 +30,54 @@ async function create(companyId, invitationData) {
 }
 
 // =====================================================================================
+// List Received Invitations
+
+async function listMyInvitations(signal) {
+
+    const response = await api.get(
+        '/invitations/my',
+        { signal }
+    );
+
+    return response.data.data;
+
+}
+
+// =====================================================================================
+// Accept Invitation
+
+async function acceptInvitation(invitationId) {
+
+    const response = await api.post(
+        `/invitations/${invitationId}/accept`
+    );
+
+    return response.data.data;
+
+}
+
+// =====================================================================================
+// Decline Invitation
+
+async function declineInvitation(invitationId) {
+
+    const response = await api.post(
+        `/invitations/${invitationId}/decline`
+    );
+
+    return response.data.data;
+
+}
+
+// =====================================================================================
 // Export
 
 const invitationsService = {
     list,
-    create
+    create,
+    listMyInvitations,
+    acceptInvitation,
+    declineInvitation
 };
 
 export default invitationsService;

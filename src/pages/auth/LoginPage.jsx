@@ -1,9 +1,12 @@
+// =====================================================================================
 // Imports
 
 import { useState } from 'react';
+
 import {
     Link,
-    Navigate
+    Navigate,
+    useSearchParams
 } from 'react-router-dom';
 
 import { toast } from 'sonner';
@@ -79,6 +82,13 @@ function LoginPage() {
 
     const [showPassword, setShowPassword] = useState(false);
 
+    // Invitation Navigation
+
+    const [searchParams] = useSearchParams();
+
+    const isInvitationLogin =
+        searchParams.get('invitation') === '1';
+
     // Form Configuration
 
     const {
@@ -93,6 +103,7 @@ function LoginPage() {
         }
     });
 
+    // =====================================================================================
     // Submit Handler
 
     async function onSubmit(data) {
@@ -195,16 +206,27 @@ function LoginPage() {
     // Authenticated User Redirect
 
     if (isAuthenticated) {
+
         return (
+
             <Navigate
-                to={getAuthenticatedRoute(
-                    memberships,
-                    activeMembership
-                )}
+                to={
+                    isInvitationLogin
+                        ? '/my-invitations'
+                        : getAuthenticatedRoute(
+                            memberships,
+                            activeMembership
+                        )
+                }
                 replace
             />
+
         );
+
     }
+
+    // =====================================================================================
+    // Page Content
 
     return (
         <main className="grid min-h-screen w-full grid-cols-1 bg-background min-[1500px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

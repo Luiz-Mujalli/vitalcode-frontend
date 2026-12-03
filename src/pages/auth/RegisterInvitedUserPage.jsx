@@ -45,8 +45,6 @@ import authService from '../../services/auth/authService';
 
 import registerInvitedUserSchema from '../../validators/auth/registerInvitedUserSchema';
 
-import getAuthenticatedRoute from '../../utils/getAuthenticatedRoute';
-
 // import workerTransparentImage from '../../assets/images/worker-vitalcode-transparent.webp';
 
 // =====================================================================================
@@ -88,8 +86,6 @@ function RegisterInvitedUserPage() {
     const {
         isAuthenticated,
         isLoading,
-        memberships,
-        activeMembership,
         sessionError,
         logout
     } = useAuth();
@@ -154,7 +150,7 @@ function RegisterInvitedUserPage() {
                 'Conta criada com sucesso! Faça login para aceitar seu convite.'
             );
 
-            navigate('/login', {
+            navigate('/login?invitation=1', {
                 replace: true
             });
 
@@ -315,10 +311,7 @@ function RegisterInvitedUserPage() {
         return (
 
             <Navigate
-                to={getAuthenticatedRoute(
-                    memberships,
-                    activeMembership
-                )}
+                to="/my-invitations"
                 replace
             />
 
@@ -364,7 +357,7 @@ function RegisterInvitedUserPage() {
                     </p>
 
                     <Button
-                        to="/login"
+                        to="/login?invitation=1"
                         className="mt-7 w-full"
                     >
                         Acessar minha conta
@@ -826,7 +819,7 @@ function RegisterInvitedUserPage() {
                             </span>
 
                             <Link
-                                to="/login"
+                                to="/login?invitation=1"
                                 className="inline-flex items-center gap-2 font-bold text-brand-navy transition-colors hover:text-brand-teal"
                             >
 
