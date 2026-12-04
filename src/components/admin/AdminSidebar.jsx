@@ -15,7 +15,7 @@ import {
 
 import useAuth from '../../hooks/useAuth';
 
-import logo from '../../assets/images/logo-nome-navbar.webp';
+import Logo from '../common/Logo';
 
 // =====================================================================================
 // Navigation Items
@@ -109,10 +109,9 @@ function AdminSidebar({ isOpen, onClose }) {
 
                 <div className="relative flex shrink-0 items-center justify-center px-6 py-8">
 
-                    <img
-                        src={logo}
-                        alt="VitalCode"
-                        className="h-32 w-auto object-contain"
+                    <Logo
+                        size="h-32 w-40"
+                        onClick={onClose}
                     />
 
                     <button
