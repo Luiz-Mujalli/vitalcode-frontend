@@ -17,7 +17,7 @@ A solução integra vínculos profissionais, fichas clínicas individuais e cred
 
 A aplicação é organizada por responsabilidades e domínios, com componentes reutilizáveis, gerenciamento centralizado de sessão e navegação condicionada ao vínculo empresarial.
 
-**Status:** MVP em desenvolvimento. A base institucional, a autenticação, a gestão administrativa, os fluxos de convites empresariais e a estrutura da área do colaborador estão implementados e validados localmente. A integração da ficha clínica, das credenciais digitais e da consulta emergencial constitui a próxima etapa do desenvolvimento.
+**Status:** MVP em desenvolvimento. A base institucional, a autenticação, a gestão administrativa, os fluxos de convites empresariais e a área do colaborador e o gerenciamento da ficha clínica estão implementados, integrados à API e validados localmente. A integração das credenciais digitais, da consulta emergencial e das funcionalidades administrativas complementares constitui a próxima etapa do desenvolvimento.
 
 **API:** [VitalCode | Backend](https://github.com/Luiz-Mujalli/vitalcode-backend).
 
@@ -33,14 +33,14 @@ A aplicação é organizada por responsabilidades e domínios, com componentes r
 | Cadastro por convite | Cadastro de usuários convidados, com validação do token e direcionamento para autenticação. | Implementado |
 | Convites recebidos | Listagem, aceitação, recusa, confirmação de ações e atualização da sessão. | Implementado |
 | Área do colaborador | Layout responsivo, dashboard personalizado, informações do vínculo e navegação individual. | Implementado |
-| Ficha clínica | Preenchimento progressivo, edição e acompanhamento de completude. | Planejado |
+| Ficha clínica | Cadastro progressivo, consulta, edição, validação e acompanhamento dinâmico de completude. | Implementado |
 | Credenciais emergenciais | Emissão, acompanhamento e revogação de até duas credenciais por vínculo. | Planejado |
 | Consulta emergencial | Visualização pública das informações autorizadas por token. | Planejado |
 | Gestão de vínculos | Integração do desligamento de colaboradores e seus efeitos. | Planejado |
 
 Os estados acima referem-se exclusivamente ao frontend; funcionalidades disponíveis na API não implicam integração concluída na interface.
 
-A área do colaborador já utiliza informações reais da sessão autenticada. Os acessos à ficha clínica e às credenciais permanecem indisponíveis até a conclusão de suas respectivas integrações.
+A área do colaborador utiliza informações reais da sessão autenticada e consulta o status clínico diretamente na API. O colaborador pode cadastrar, consultar e atualizar sua ficha clínica. Os acessos às credenciais permanecem indisponíveis até a conclusão da respectiva integração.
 
 ## Arquitetura
 
@@ -111,6 +111,14 @@ Ambos os ambientes compartilham a identidade visual, os componentes genéricos d
 
 O gerenciamento de convites pessoais permanece independente do contexto empresarial selecionado, permitindo acesso a partir dos diferentes ambientes autenticados.
 
+### Gerenciamento da ficha clínica
+
+A ficha clínica pertence à identidade global do usuário, independentemente do vínculo empresarial selecionado. O formulário permite preenchimento progressivo e distingue campos não respondidos de respostas explícitas de ausência ou desconhecimento.
+
+Componentes especializados, React Hook Form e Zod organizam a apresentação, o gerenciamento do formulário e a validação e normalização dos dados. A completude e a elegibilidade clínica são determinadas pela API. O dashboard consulta um endpoint específico de status, sem carregar o conteúdo clínico.
+
+Os dados clínicos não são armazenados no contexto global de autenticação nem no armazenamento local do navegador.
+
 ### Centralização da comunicação HTTP
 
 Os services encapsulam a comunicação com a API. A organização por domínio reduz o acoplamento entre páginas e contratos HTTP, enquanto o cliente compartilhado centraliza a infraestrutura de comunicação.
@@ -126,6 +134,8 @@ Operações de escrita devem apresentar estados de processamento, tratar falhas 
 React e Tailwind CSS sustentam a composição de interfaces reutilizáveis. Os estilos globais concentram tokens de cores, tipografia e gradientes da marca. Componentes comuns evitam duplicação de padrões de interação.
 
 Os ambientes administrativo e do colaborador utilizam navegação responsiva, com menus laterais adaptados a dispositivos móveis.
+
+As logos utilizadas na navegação direcionam para a página institucional por meio do React Router, preservando a sessão autenticada e o contexto empresarial selecionado.
 
 ## Stack tecnológica
 
@@ -159,6 +169,7 @@ Os ambientes administrativo e do colaborador utilizam navegação responsiva, co
 | `/admin/employees` | Administrador |
 | `/admin/invitations` | Administrador |
 | `/employee/dashboard` | Colaborador |
+| `/employee/clinical-profile` | Colaborador |
 
 As rotas administrativas e do colaborador exigem um vínculo ativo com o papel correspondente.
 
@@ -173,6 +184,10 @@ vitalcode-frontend/
 │   ├── assets/
 │   ├── components/
 │   │   ├── admin/
+│   │   ├── clinical/
+│   │   │   ├── ClinicalFormSection.jsx
+│   │   │   ├── ClinicalInformationField.jsx
+│   │   │   └── ClinicalProfileStatus.jsx
 │   │   ├── common/
 │   │   ├── employee/
 │   │   ├── landing/
@@ -187,10 +202,14 @@ vitalcode-frontend/
 │   │   ├── admin/
 │   │   ├── auth/
 │   │   ├── employee/
+│   │   │   ├── EmployeeClinicalProfilePage.jsx
+│   │   │   └── EmployeeDashboardPage.jsx
 │   │   └── public/
 │   ├── routes/
 │   ├── services/
 │   │   ├── auth/
+│   │   ├── clinical/
+│   │   │   └── clinicalProfileService.js
 │   │   ├── companies/
 │   │   ├── employees/
 │   │   ├── invitations/
@@ -198,6 +217,10 @@ vitalcode-frontend/
 │   ├── styles/
 │   ├── utils/
 │   ├── validators/
+│   │   ├── auth/
+│   │   ├── clinical/
+│   │   │   └── clinicalProfileSchema.js
+│   │   └── companies/
 │   ├── App.jsx
 │   └── main.jsx
 ├── docs/
@@ -255,6 +278,8 @@ Acesse a URL apresentada pelo Vite no terminal.
 - Validação de titularidade, expiração e estado dos convites realizada pela API.
 - Aceitação e recusa de convites mediante decisão explícita do destinatário.
 - Separação entre gestão administrativa e conteúdo clínico individual.
+- Titularidade clínica determinada pela identidade autenticada na API.
+- Ausência de persistência de conteúdo clínico no armazenamento local do navegador.
 - Validação de entrada na interface, complementada pela validação obrigatória da API.
 
 Variáveis expostas ao cliente pelo Vite não são secretas. Segredos JWT, credenciais de banco e chaves privadas pertencem exclusivamente ao backend. Tokens de convite e credenciais emergenciais devem ser tratados como informações sensíveis e não incluídos em logs ou exemplos públicos.
@@ -269,7 +294,7 @@ A validação atual combina ESLint, build de produção e testes funcionais manu
 
 | Área | Cenários verificados |
 | --- | --- |
-| Institucional | Renderização e navegação. |
+| Institucional | Renderização, navegação pelas logos e preservação da sessão. |
 | Identidade | Login, cadastro empresarial e logout. |
 | Multiempresa | Seleção empresarial, troca de contexto e navegação autenticada. |
 | Administração | Dashboard, listagem e pesquisa de colaboradores. |
@@ -278,6 +303,10 @@ A validação atual combina ESLint, build de produção e testes funcionais manu
 | Convites recebidos | Listagem, aceitação, recusa e atualização da sessão. |
 | Isolamento de convites | Verificação de acesso e tentativa de processamento de convites pertencentes a outros usuários. |
 | Área do colaborador | Dashboard personalizado, informações do vínculo e navegação. |
+| Ficha clínica | Cadastro parcial, consulta, edição, respostas explícitas, tipo sanguíneo desconhecido e validação do contato emergencial. |
+| Completude clínica | Transições de status e integração com os dashboards. |
+| Segurança clínica | Autenticação obrigatória, isolamento entre usuários e restrição de conteúdo no ambiente administrativo. |
+| Recuperação clínica | Indisponibilidade da API, recuperação do carregamento e prevenção de submissões simultâneas pelo formulário. |
 | Proteção de rotas | Restrições de acesso entre os ambientes administrativo e do colaborador. |
 | Responsividade | Navegação e utilização dos ambientes autenticados em dispositivos móveis. |
 | Refatoração | Resolução de imports e build após reorganização dos domínios. |
@@ -304,10 +333,12 @@ A suíte automatizada de testes de componentes e integração, os testes ponta a
 - [x] Layout e dashboard funcional do colaborador.
 - [x] Acesso aos convites pessoais nos ambientes autenticados.
 
+- [x] Navegação para a página institucional pelas logos.
+- [x] Cadastro progressivo, consulta e atualização da ficha clínica.
+- [x] Integração dos indicadores de completude clínica ao dashboard.
+
 ### Próximas etapas
 
-- [ ] Preenchimento progressivo e atualização da ficha clínica.
-- [ ] Integração dos indicadores de completude clínica ao dashboard.
 - [ ] Emissão, visualização e revogação de credenciais usuais e reservas.
 - [ ] Geração e download do crachá digital com QR Code.
 - [ ] Consulta pública emergencial.
@@ -315,6 +346,7 @@ A suíte automatizada de testes de componentes e integração, os testes ponta a
 - [ ] Upload de fotos e evolução dos dados pessoais.
 - [ ] Otimização de bundles, carregamento sob demanda e acessibilidade.
 - [ ] Homologação de cenários adicionais de falha e recuperação.
+- [ ] Proteção contra saída do formulário clínico com alterações não salvas.
 - [ ] Testes automatizados, integração contínua e deploy com HTTPS.
 - [ ] Evolução dos controles de segurança e privacidade.
 

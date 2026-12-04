@@ -4,7 +4,7 @@
 
 A aplicação React é a camada de apresentação da VitalCode. Consome a API REST e não acessa diretamente o banco de dados. Este documento distingue a arquitetura existente das decisões previstas para os próximos módulos.
 
-A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais.
+A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais e gerenciamento da ficha clínica.
 
 ## 2. Organização e dependências
 
@@ -59,7 +59,7 @@ A arquitetura distingue funcionalidades pertencentes à identidade autenticada d
 
 | Contexto | Responsabilidades |
 | --- | --- |
-| Identidade global | Sessão, dados do usuário e convites pessoais recebidos. |
+| Identidade global | Sessão, dados do usuário, convites pessoais recebidos e ficha clínica. |
 | Contexto empresarial | Empresa selecionada, papel, permissões e funcionalidades associadas ao vínculo. |
 
 A rota `/my-invitations` exige autenticação, mas não exige vínculo empresarial ativo nem papel específico.
@@ -72,7 +72,7 @@ Nenhum controle no navegador substitui a autorização da API. O armazenamento l
 
 Os services encapsulam os endpoints por domínio. As páginas devem tratar carregamento, sucesso, ausência de dados e erros.
 
-Consultas que acompanham o ciclo de vida da página podem utilizar `AbortController`, como ocorre na listagem administrativa de convites.
+Consultas que acompanham o ciclo de vida da página podem utilizar `AbortController`, como ocorre na listagem administrativa de convites e no carregamento da ficha clínica.
 
 Operações de escrita devem evitar submissões duplicadas e atualizar os dados exibidos após confirmação da API.
 
@@ -182,12 +182,14 @@ O ambiente do colaborador contempla:
 - Identificação da empresa e do papel no vínculo ativo.
 - Exibição do cargo, quando disponibilizado pela API.
 - Acesso aos convites pessoais.
+- Cadastro, consulta e atualização da ficha clínica.
+- Acompanhamento dinâmico da completude clínica.
 - Navegação responsiva.
 - Troca de contexto empresarial, quando aplicável.
 
 O dashboard utiliza os dados disponíveis no contexto de autenticação, evitando requisições adicionais destinadas exclusivamente à apresentação dessas informações.
 
-A ficha clínica e as credenciais emergenciais possuem pontos de acesso visualmente identificados, mas permanecem indisponíveis até a implementação das respectivas páginas e integrações.
+O dashboard consulta o status clínico em endpoint específico, sem carregar o conteúdo integral da ficha. A ficha clínica pode ser acessada pela sidebar ou pelo card correspondente. As credenciais emergenciais permanecem indisponíveis até a implementação da respectiva integração.
 
 Indicadores clínicos e estados de credenciais não devem ser simulados como dados reais.
 
@@ -199,13 +201,92 @@ A manutenção de componentes específicos para cada papel permite evoluir as re
 
 A extração futura de componentes estruturais compartilhados poderá ser considerada conforme a evolução e a identificação de padrões efetivamente comuns.
 
-## 7. Ficha clínica e credenciais — integração planejada
+## 7. Ficha clínica e credenciais emergenciais
 
-A ficha clínica pertence à identidade global do colaborador. A gestão administrativa deve apresentar somente informações autorizadas, como a completude, sem expor o conteúdo clínico individual.
+### 7.1. Identidade e titularidade clínica
 
-A completude é determinada pela API, não representa avaliação de saúde ou aptidão e não exige conhecimento do tipo sanguíneo.
+A ficha clínica pertence à identidade global do usuário, independentemente do vínculo empresarial selecionado. A interface de gerenciamento utiliza a rota protegida `/employee/clinical-profile` e o layout do colaborador.
 
-A interface deverá distinguir campos não respondidos de respostas explícitas de ausência ou desconhecimento, respeitando os contratos de validação existentes. Indicadores percentuais devem ser definidos em conjunto com as regras do backend.
+A API identifica o titular pela autenticação, sem receber identificadores de usuários ou empresas para determinar a titularidade das operações clínicas individuais. A gestão administrativa apresenta somente informações autorizadas, como a completude, sem expor o conteúdo clínico individual.
+
+### 7.2. Organização do módulo clínico
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `EmployeeClinicalProfilePage.jsx` | Coordenação do formulário, carregamento, persistência e estados. |
+| `ClinicalFormSection.jsx` | Estrutura visual reutilizável das seções. |
+| `ClinicalInformationField.jsx` | Seleção de respostas e apresentação condicional de descrições. |
+| `ClinicalProfileStatus.jsx` | Apresentação dos estados retornados pela API. |
+| `clinicalProfileService.js` | Encapsulamento das operações HTTP clínicas. |
+| `clinicalProfileSchema.js` | Validação e normalização dos dados. |
+
+### 7.3. Contratos HTTP
+
+| Método | Endpoint | Responsabilidade |
+| --- | --- | --- |
+| GET | `/clinical-profile/me` | Consultar a própria ficha. |
+| POST | `/clinical-profile/me` | Criar a ficha. |
+| PATCH | `/clinical-profile/me` | Atualizar a ficha existente. |
+| GET | `/clinical-profile/me/status` | Consultar existência, completude e elegibilidade clínica. |
+
+As operações utilizam o cliente HTTP compartilhado, responsável pela inclusão do token de autenticação.
+
+### 7.4. Formulário e representação das informações
+
+O formulário contempla tipo sanguíneo, alergias, medicamentos, condições de saúde, histórico cirúrgico, nome e telefone do contato de emergência.
+
+| Estado da resposta | Representação persistida |
+| --- | --- |
+| Não respondido | Valor nulo. |
+| Resposta positiva | Descrição fornecida pelo usuário. |
+| Resposta negativa | Texto padronizado de ausência da condição. |
+| Desconhecimento | Texto explícito de desconhecimento. |
+
+A interface reconstrói as seleções a partir dos valores persistidos. A seleção de tipo sanguíneo admite `Não sei`. React Hook Form gerencia o formulário e Zod valida e normaliza os dados, convertendo strings vazias em valores nulos. A validação local não substitui a validação do backend.
+
+### 7.5. Carregamento e persistência
+
+A página consulta inicialmente o status clínico. Se houver ficha, consulta seu conteúdo e inicializa o formulário; caso contrário, apresenta campos vazios. O salvamento utiliza POST ou PATCH conforme a existência da ficha.
+
+Após confirmação da persistência, o formulário é sincronizado com a resposta da API e o status é consultado novamente. Uma falha nessa consulta posterior não invalida a escrita confirmada.
+
+As consultas de carregamento utilizam `AbortController`. A interface trata carregamento, processamento, sucesso e falha e impede novas submissões pelo formulário durante a escrita.
+
+```mermaid
+flowchart TD
+    A[Acessar ficha clínica] --> B[Consultar status clínico]
+    B --> C{Ficha existente?}
+    C -->|Não| D[Inicializar formulário vazio]
+    C -->|Sim| E[Consultar ficha clínica]
+    E --> F[Inicializar formulário com dados persistidos]
+    D --> G[Preenchimento e edição]
+    F --> G
+    G --> H[Validação e normalização]
+    H --> I{Ficha existente?}
+    I -->|Não| J[POST - Criar ficha]
+    I -->|Sim| K[PATCH - Atualizar ficha]
+    J --> L[Confirmação da persistência]
+    K --> L
+    L --> M[Sincronizar formulário]
+    M --> N[Consultar status atualizado]
+    N --> O[Apresentar completude clínica]
+```
+
+### 7.6. Completude e integração com o dashboard
+
+O endpoint de status disponibiliza `clinical_profile_exists`, `clinical_profile_complete` e `credential_eligible`.
+
+A interface representa os estados de ficha não cadastrada, incompleta e completa, tratando carregamento e indisponibilidade separadamente. O dashboard consulta o status ao ser carregado, sem solicitar o conteúdo integral da ficha.
+
+A completude é determinada pela API, não representa avaliação de saúde ou aptidão e não exige conhecimento do tipo sanguíneo. O preenchimento progressivo permite salvar fichas incompletas; a emissão permanece condicionada às validações do backend.
+
+### 7.7. Privacidade e limites de exposição
+
+Os dados clínicos permanecem no estado local da página durante sua utilização, sem integrar o contexto global de autenticação ou o armazenamento local do navegador.
+
+A interface informa a finalidade emergencial dos dados e a possibilidade de consulta por quem possui uma credencial válida. A autorização e os limites de exposição são responsabilidades da API. A implementação não equivale à conformidade com a LGPD nem à aprovação para uso de dados reais em produção.
+
+### 7.8. Credenciais emergenciais — integração planejada
 
 Cada vínculo admite até duas credenciais ativas. A interface deverá representar os estados retornados pela API e permitir emissão e revogação conforme as permissões.
 
@@ -214,6 +295,8 @@ A distinção visual entre usual e reserva deverá respeitar os metadados efetiv
 O token original é disponibilizado na emissão e não é recuperável pela listagem. A geração e o download do crachá deverão considerar essa restrição.
 
 Credenciais revogadas não podem ser reativadas; uma substituição exige nova emissão. A consulta emergencial depende das validações de estado realizadas pelo backend.
+
+A interface de credenciais e a consulta emergencial pública permanecem planejadas.
 
 ## 8. Identidade visual e acessibilidade
 
@@ -226,6 +309,8 @@ Os ambientes administrativo e do colaborador utilizam a mesma identidade visual,
 Funcionalidades ainda indisponíveis devem ser identificadas de maneira explícita, evitando direcionamentos para rotas inexistentes ou estados fictícios.
 
 Protótipos orientam a apresentação, mas não definem contratos de dados nem permissões.
+
+As logos utilizadas na navegação direcionam para a página institucional por meio do React Router, preservando a sessão autenticada. O formulário clínico utiliza agrupamento semântico, opções acessíveis por teclado, mensagens contextuais de validação e seções responsivas.
 
 ## 9. Build e evolução
 
@@ -264,9 +349,19 @@ A validação funcional realizada durante o desenvolvimento contempla:
 - Isolamento dos convites pessoais entre usuários.
 - Navegação administrativa e do colaborador.
 - Responsividade dos ambientes autenticados.
+- Navegação para a página institucional pelas logos.
+- Cadastro progressivo, consulta e edição de fichas clínicas.
+- Reconstrução das respostas e persistência do tipo sanguíneo desconhecido.
+- Validação do contato emergencial.
+- Transições de completude e integração com os dashboards.
+- Isolamento de informações clínicas entre usuários autenticados.
+- Restrição de acesso sem autenticação e de exposição clínica administrativa.
+- Prevenção de submissões simultâneas pelo formulário.
+- Indisponibilidade da API e recuperação do carregamento clínico.
+- Responsividade do formulário clínico.
 - Análise estática e build de produção.
 
-Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações deverão integrar a homologação final.
+Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações, além da integração entre ficha clínica, credenciais e consulta emergencial, deverão integrar a homologação final. A proteção contra saída do formulário com alterações não salvas permanece prevista como melhoria.
 
 Os testes manuais realizados não substituem testes automatizados, auditorias de segurança ou avaliações de conformidade.
 

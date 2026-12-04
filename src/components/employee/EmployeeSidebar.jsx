@@ -31,7 +31,7 @@ const navigationItems = [
         label: 'Ficha clínica',
         to: '/employee/clinical-profile',
         icon: HeartPulse,
-        available: false
+        available: true
     },
     {
         label: 'Minhas credenciais',

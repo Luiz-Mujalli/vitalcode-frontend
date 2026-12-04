@@ -19,6 +19,10 @@ import useAuth from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 
+import { useEffect, useState } from 'react';
+
+import clinicalProfileService from '../../services/clinical/clinicalProfileService';
+
 // =====================================================================================
 // Main Component
 
@@ -30,6 +34,80 @@ function EmployeeDashboardPage() {
         user,
         activeMembership
     } = useAuth();
+
+    // =================================================================================
+    // Clinical Profile Status
+
+    const [clinicalStatus, setClinicalStatus] = useState(null);
+
+    const [isClinicalLoading, setIsClinicalLoading] = useState(true);
+
+    // =================================================================================
+    // Load Clinical Profile Status
+
+    useEffect(() => {
+
+        const controller = new AbortController();
+
+        async function loadClinicalStatus() {
+
+            try {
+
+                const status =
+                    await clinicalProfileService.getStatus(
+                        controller.signal
+                    );
+
+                if (!controller.signal.aborted) {
+
+                    setClinicalStatus(status);
+
+                }
+
+            } catch {
+
+                if (!controller.signal.aborted) {
+
+                    setClinicalStatus(null);
+
+                }
+
+            } finally {
+
+                if (!controller.signal.aborted) {
+
+                    setIsClinicalLoading(false);
+
+                }
+
+            }
+
+        }
+
+        loadClinicalStatus();
+
+        return () => controller.abort();
+
+    }, []);
+
+    // =================================================================================
+    // Clinical Status Presentation
+
+    const clinicalStatusLabel = isClinicalLoading
+        ? 'Consultando...'
+        : !clinicalStatus
+            ? 'Indisponível'
+            : clinicalStatus.clinical_profile_complete
+                ? 'Completa'
+                : clinicalStatus.clinical_profile_exists
+                    ? 'Incompleta'
+                    : 'Não cadastrada';
+
+    const clinicalStatusClasses = isClinicalLoading || !clinicalStatus
+        ? 'bg-background text-muted'
+        : clinicalStatus.clinical_profile_complete
+            ? 'bg-success/10 text-success'
+            : 'bg-warning/10 text-warning';
 
     // =================================================================================
     // Page Content
@@ -182,9 +260,16 @@ function EmployeeDashboardPage() {
 
                             </div>
 
-                            <span className="rounded-full bg-background px-3 py-1.5 text-xs font-medium text-muted">
+                            <span
+                                role="status"
+                                className={`
+                                    rounded-full px-3 py-1.5
+                                    text-xs font-medium
+                                    ${clinicalStatusClasses}
+                                `}
+                            >
 
-                                Em breve
+                                {clinicalStatusLabel}
 
                             </span>
 
@@ -198,20 +283,20 @@ function EmployeeDashboardPage() {
 
                         <p className="mb-6 mt-3 flex-1 text-sm leading-relaxed text-muted">
 
-                            Cadastre e mantenha atualizadas suas
-                            informações essenciais de saúde,
-                            alergias, medicamentos e contatos
-                            de emergência.
+                            Cadastre e mantenha atualizadas suas informações
+                            clínicas essenciais para situações de emergência.
 
                         </p>
 
                         <Button
-                            variant="secondary"
-                            disabled
+                            to="/employee/clinical-profile"
                             className="w-full text-sm"
                         >
 
-                            Acessar ficha clínica
+                            {clinicalStatus?.clinical_profile_exists
+                                ? 'Acessar ficha clínica'
+                                : 'Preencher ficha clínica'
+                            }
 
                             <ArrowRight size={17} />
 

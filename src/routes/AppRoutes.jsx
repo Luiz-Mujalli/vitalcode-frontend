@@ -29,6 +29,7 @@ import AdminEmployeesPage from '../pages/admin/AdminEmployeesPage';
 import AdminInvitationsPage from '../pages/admin/AdminInvitationsPage';
 
 import EmployeeDashboardPage from '../pages/employee/EmployeeDashboardPage';
+import EmployeeClinicalProfilePage from '../pages/employee/EmployeeClinicalProfilePage';
 
 // =====================================================================================
 // Main Component
@@ -140,6 +141,11 @@ function AppRoutes() {
                     <Route
                         path="/employee/dashboard"
                         element={<EmployeeDashboardPage />}
+                    />
+
+                    <Route
+                        path="/employee/clinical-profile"
+                        element={<EmployeeClinicalProfilePage />}
                     />
 
                 </Route>
