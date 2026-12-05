@@ -23,6 +23,8 @@ import { useEffect, useState } from 'react';
 
 import clinicalProfileService from '../../services/clinical/clinicalProfileService';
 
+import emergencyCredentialService from '../../services/credentials/emergencyCredentialService';
+
 // =====================================================================================
 // Main Component
 
@@ -41,6 +43,15 @@ function EmployeeDashboardPage() {
     const [clinicalStatus, setClinicalStatus] = useState(null);
 
     const [isClinicalLoading, setIsClinicalLoading] = useState(true);
+
+    // =================================================================================
+    // Emergency Credentials Status
+
+    const [activeCredentialCount, setActiveCredentialCount] =
+        useState(null);
+
+    const [isCredentialsLoading, setIsCredentialsLoading] =
+        useState(true);
 
     // =================================================================================
     // Load Clinical Profile Status
@@ -90,6 +101,63 @@ function EmployeeDashboardPage() {
 
     }, []);
 
+
+
+    // =================================================================================
+    // Load Emergency Credentials Status
+
+    const companyId = activeMembership.company_id;
+
+    useEffect(() => {
+
+        const controller = new AbortController();
+
+        async function loadCredentialsStatus() {
+
+            try {
+
+                const credentials =
+                    await emergencyCredentialService.list(
+                        companyId,
+                        controller.signal
+                    );
+
+                if (!controller.signal.aborted) {
+
+                    const activeCount = credentials.filter(
+                        credential => credential.status === 'active'
+                    ).length;
+
+                    setActiveCredentialCount(activeCount);
+
+                }
+
+            } catch {
+
+                if (!controller.signal.aborted) {
+
+                    setActiveCredentialCount(null);
+
+                }
+
+            } finally {
+
+                if (!controller.signal.aborted) {
+
+                    setIsCredentialsLoading(false);
+
+                }
+
+            }
+
+        }
+
+        loadCredentialsStatus();
+
+        return () => controller.abort();
+
+    }, [companyId]);
+
     // =================================================================================
     // Clinical Status Presentation
 
@@ -108,6 +176,31 @@ function EmployeeDashboardPage() {
         : clinicalStatus.clinical_profile_complete
             ? 'bg-success/10 text-success'
             : 'bg-warning/10 text-warning';
+
+
+    // =================================================================================
+    // Emergency Credentials Presentation
+
+    const credentialsStatusLabel = isCredentialsLoading
+        ? 'Consultando...'
+        : activeCredentialCount === null
+            ? 'Indisponível'
+            : activeCredentialCount === 0
+                ? 'Nenhuma ativa'
+                : activeCredentialCount === 1
+                    ? '1 ativa'
+                    : `${activeCredentialCount} ativas`;
+
+    const credentialsStatusClasses =
+        isCredentialsLoading || activeCredentialCount === null
+
+            ? 'bg-background text-muted'
+
+            : activeCredentialCount > 0
+
+                ? 'bg-success/10 text-success'
+
+                : 'bg-warning/10 text-warning';
 
     // =================================================================================
     // Page Content
@@ -304,6 +397,7 @@ function EmployeeDashboardPage() {
 
                     </Card>
 
+
                     {/* Emergency Credentials Card */}
 
                     <Card className="flex h-full flex-col rounded-2xl! shadow-sm">
@@ -316,9 +410,9 @@ function EmployeeDashboardPage() {
 
                             </div>
 
-                            <span className="rounded-full bg-background px-3 py-1.5 text-xs font-medium text-muted">
+                            <span className={`rounded-full px-3 py-1.5 text-xs font-medium ${credentialsStatusClasses}`}>
 
-                                Em breve
+                                {credentialsStatusLabel}
 
                             </span>
 
@@ -330,17 +424,50 @@ function EmployeeDashboardPage() {
 
                         </h3>
 
-                        <p className="mb-6 mt-3 flex-1 text-sm leading-relaxed text-muted">
+                        <p className="mt-3 text-sm leading-relaxed text-muted">
 
                             Gerencie suas credenciais emergenciais
-                            e tenha acesso ao seu crachá digital
-                            com QR Code personalizado.
+                            e emita seu crachá digital com
+                            QR Code personalizado.
 
                         </p>
 
+                        <div className="mb-6 mt-4 flex-1">
+
+                            <div className="flex items-center justify-between gap-2 text-xs text-muted">
+
+                                <span>Credenciais ativas</span>
+
+                                <span className="font-semibold text-brand-navy">
+
+                                    {activeCredentialCount === null
+                                        ? '—'
+                                        : `${activeCredentialCount} / 2`
+                                    }
+
+                                </span>
+
+                            </div>
+
+                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+
+                                <div
+                                    className="h-full rounded-full bg-brand-teal transition-all"
+                                    style={{
+                                        width: `${Math.min(
+                                            (activeCredentialCount ?? 0) / 2 * 100,
+                                            100
+                                        )}%`
+                                    }}
+                                />
+
+                            </div>
+
+                        </div>
+
                         <Button
+                            to="/employee/credentials"
                             variant="secondary"
-                            disabled
                             className="w-full text-sm"
                         >
 

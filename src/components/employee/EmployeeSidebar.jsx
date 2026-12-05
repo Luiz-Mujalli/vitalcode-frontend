@@ -37,7 +37,7 @@ const navigationItems = [
         label: 'Minhas credenciais',
         to: '/employee/credentials',
         icon: QrCode,
-        available: false
+        available: true
     }
 ];
 
