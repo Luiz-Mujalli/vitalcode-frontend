@@ -4,11 +4,11 @@
 
 A aplicação React é a camada de apresentação da VitalCode. Consome a API REST e não acessa diretamente o banco de dados. Este documento distingue a arquitetura existente das decisões previstas para os próximos módulos.
 
-A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais e gerenciamento da ficha clínica.
+A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais e gerenciamento da ficha clínica, credenciais emergenciais e consulta pública.
 
 ## 2. Organização e dependências
 
-A estrutura combina separação por responsabilidade com subdivisões por domínio em services, validators e componentes especializados. Páginas compõem componentes, coordenam interações e utilizam services. Services utilizam o cliente HTTP compartilhado. Componentes genéricos de UI não devem depender de regras de negócio específicas.
+A estrutura combina separação por responsabilidade com subdivisões por domínio em services, validators e componentes especializados. Páginas compõem componentes, coordenam interações e utilizam services. Services autenticados utilizam o cliente HTTP compartilhado; o módulo emergencial utiliza cliente público independente. Componentes genéricos de UI não devem depender de regras de negócio específicas.
 
 ```mermaid
 flowchart LR
@@ -189,7 +189,7 @@ O ambiente do colaborador contempla:
 
 O dashboard utiliza os dados disponíveis no contexto de autenticação, evitando requisições adicionais destinadas exclusivamente à apresentação dessas informações.
 
-O dashboard consulta o status clínico em endpoint específico, sem carregar o conteúdo integral da ficha. A ficha clínica pode ser acessada pela sidebar ou pelo card correspondente. As credenciais emergenciais permanecem indisponíveis até a implementação da respectiva integração.
+O dashboard consulta o status clínico em endpoint específico, sem carregar o conteúdo integral da ficha. A ficha clínica pode ser acessada pela sidebar ou pelo card correspondente. O dashboard consulta também as credenciais do vínculo ativo, apresenta a quantidade de credenciais ativas e oferece acesso ao gerenciamento.
 
 Indicadores clínicos e estados de credenciais não devem ser simulados como dados reais.
 
@@ -286,17 +286,44 @@ Os dados clínicos permanecem no estado local da página durante sua utilizaçã
 
 A interface informa a finalidade emergencial dos dados e a possibilidade de consulta por quem possui uma credencial válida. A autorização e os limites de exposição são responsabilidades da API. A implementação não equivale à conformidade com a LGPD nem à aprovação para uso de dados reais em produção.
 
-### 7.8. Credenciais emergenciais — integração planejada
+### 7.8. Credenciais emergenciais — integração implementada
 
-Cada vínculo admite até duas credenciais ativas. A interface deverá representar os estados retornados pela API e permitir emissão e revogação conforme as permissões.
+Cada vínculo admite até duas credenciais ativas. A interface representa os estados retornados pela API e permite emissão e revogação conforme as permissões, com indicadores de elegibilidade, vagas e histórico.
 
-A distinção visual entre usual e reserva deverá respeitar os metadados efetivamente disponíveis; não se presume um campo de tipo ainda não confirmado.
+As duas credenciais são independentes; o uso principal ou reserva é uma escolha do titular, sem presumir um campo de tipo.
 
-O token original é disponibilizado na emissão e não é recuperável pela listagem. A geração e o download do crachá deverão considerar essa restrição.
+O token original é disponibilizado na emissão e não é recuperável pela listagem. O modal de emissão apresenta o crachá, permite download e impressão e informa que o QR Code não poderá ser recuperado posteriormente. O crachá utiliza nome, papel, cargo do vínculo, empresa e QR Code, sem fotografia.
 
 Credenciais revogadas não podem ser reativadas; uma substituição exige nova emissão. A consulta emergencial depende das validações de estado realizadas pelo backend.
 
-A interface de credenciais e a consulta emergencial pública permanecem planejadas.
+### 7.9. Consulta pública emergencial
+
+A página `src/pages/emergency/EmergencyPage.jsx` é acessível sem login. O service `src/services/emergency/emergencyService.js` consulta `GET /emergency/:token` com uma instância Axios independente do cliente autenticado, evitando o envio do JWT e os efeitos de interceptação da sessão.
+
+```mermaid
+flowchart TD
+    A[Leitura do QR Code] --> B[Pagina publica]
+    B --> C[Service emergencial]
+    C --> D[API valida token e estados]
+    D -->|200| E[Informacoes essenciais]
+    D -->|Erro| F[Estado de indisponibilidade]
+```
+
+O carregamento é cancelável por `AbortController`; a troca de token deve invalidar o estado anterior para evitar apresentação de dados de outra credencial. A interface trata carregamento, erros HTTP e falhas de comunicação, com atualização dos dados mediante nova consulta.
+
+| Componente em `src/components/emergency/` | Responsabilidade |
+| --- | --- |
+| `EmergencyHeader.jsx` | Cabeçalho da consulta |
+| `EmergencyPatientCard.jsx` | Identificação do colaborador e vínculo |
+| `EmergencyBloodType.jsx` | Destaque do tipo sanguíneo |
+| `EmergencyClinicalSection.jsx` | Apresentação das informações clínicas |
+| `EmergencyContactCard.jsx` | Contato emergencial e ação de ligação |
+| `EmergencyAccessError.jsx` | Estados de erro e indisponibilidade |
+| `EmergencyFooter.jsx` | Rodapé e orientações |
+
+`src/utils/emergency/emergencyFormatters.js` concentra funções de formatação. A apresentação prioriza dispositivos móveis e leitura imediata, sem exigir abertura de seções clínicas. Os dados são autodeclarados; a validade da credencial não representa validação médica.
+
+O contrato de sucesso contém `employee`, `company`, `clinical_profile` e `emergency_contact` dentro de `data`. Credenciais inválidas ou revogadas retornam HTTP 404 genérico. O frontend não determina a validade da credencial por conta própria.
 
 ## 8. Identidade visual e acessibilidade
 
@@ -332,7 +359,7 @@ Os fluxos de convites devem preservar a separação entre a identidade autentica
 
 Tokens de convite devem ser tratados como informações sensíveis. Sua exposição em URLs exige atenção ao histórico de navegação, logs, compartilhamento de links e referências encaminhadas a terceiros.
 
-A consulta emergencial utiliza credencial de posse, não identificação do socorrista. A futura tela pública deve evitar persistência desnecessária de dados clínicos, exposição de tokens a terceiros e recursos de rastreamento incompatíveis com sua finalidade.
+A consulta emergencial utiliza credencial de posse, não identificação do socorrista. A tela pública utiliza cliente HTTP independente e política de referência para reduzir exposição. Deve evitar persistência desnecessária de dados clínicos, exposição de tokens a terceiros e recursos de rastreamento incompatíveis com sua finalidade.
 
 O MVP é destinado a dados fictícios. A adequação à LGPD e a segurança operacional exigem avaliação adicional antes de qualquer utilização real.
 
@@ -359,9 +386,12 @@ A validação funcional realizada durante o desenvolvimento contempla:
 - Prevenção de submissões simultâneas pelo formulário.
 - Indisponibilidade da API e recuperação do carregamento clínico.
 - Responsividade do formulário clínico.
+- Emissão, listagem, limite e revogação de credenciais por vínculo.
+- Download e prévia de impressão do crachá, incluindo cargo do vínculo.
+- Consulta pública, atualização, integração com API e estados de erro.
 - Análise estática e build de produção.
 
-Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações, além da integração entre ficha clínica, credenciais e consulta emergencial, deverão integrar a homologação final. A proteção contra saída do formulário com alterações não salvas permanece prevista como melhoria.
+Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações, além da regressão integrada entre ficha clínica, credenciais e consulta emergencial, deverão integrar a homologação final. A impressão física e a leitura do QR Code impresso permanecem pendentes. A proteção contra saída do formulário com alterações não salvas permanece prevista como melhoria.
 
 Os testes manuais realizados não substituem testes automatizados, auditorias de segurança ou avaliações de conformidade.
 

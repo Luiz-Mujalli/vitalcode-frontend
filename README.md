@@ -13,11 +13,11 @@
 
 A VitalCode é uma plataforma voltada à gestão de informações essenciais de colaboradores, especialmente em empresas que desenvolvem atividades com exposição a riscos ocupacionais.
 
-A solução integra vínculos profissionais, fichas clínicas individuais e credenciais emergenciais com QR Code. O frontend oferece interfaces institucionais e autenticadas, consumindo a API REST responsável pelas regras de negócio, autorização e persistência.
+A solução integra vínculos profissionais, fichas clínicas individuais e credenciais emergenciais com QR Code. O frontend oferece interfaces institucionais, autenticadas e de consulta emergencial pública, consumindo a API REST responsável pelas regras de negócio, autorização e persistência.
 
 A aplicação é organizada por responsabilidades e domínios, com componentes reutilizáveis, gerenciamento centralizado de sessão e navegação condicionada ao vínculo empresarial.
 
-**Status:** MVP em desenvolvimento. A base institucional, a autenticação, a gestão administrativa, os fluxos de convites empresariais e a área do colaborador e o gerenciamento da ficha clínica estão implementados, integrados à API e validados localmente. A integração das credenciais digitais, da consulta emergencial e das funcionalidades administrativas complementares constitui a próxima etapa do desenvolvimento.
+**Status:** fluxos centrais do MVP implementados, integrados à API e validados funcionalmente em ambiente local. A homologação geral, a impressão física, o deploy e a integração administrativa complementar de desligamento permanecem pendentes.
 
 **API:** [VitalCode | Backend](https://github.com/Luiz-Mujalli/vitalcode-backend).
 
@@ -34,13 +34,13 @@ A aplicação é organizada por responsabilidades e domínios, com componentes r
 | Convites recebidos | Listagem, aceitação, recusa, confirmação de ações e atualização da sessão. | Implementado |
 | Área do colaborador | Layout responsivo, dashboard personalizado, informações do vínculo e navegação individual. | Implementado |
 | Ficha clínica | Cadastro progressivo, consulta, edição, validação e acompanhamento dinâmico de completude. | Implementado |
-| Credenciais emergenciais | Emissão, acompanhamento e revogação de até duas credenciais por vínculo. | Planejado |
-| Consulta emergencial | Visualização pública das informações autorizadas por token. | Planejado |
+| Credenciais emergenciais | Emissão, acompanhamento e revogação de até duas credenciais por vínculo, download e impressão do crachá. | Implementado |
+| Consulta emergencial | Visualização pública das informações autorizadas por token. | Implementado |
 | Gestão de vínculos | Integração do desligamento de colaboradores e seus efeitos. | Planejado |
 
 Os estados acima referem-se exclusivamente ao frontend; funcionalidades disponíveis na API não implicam integração concluída na interface.
 
-A área do colaborador utiliza informações reais da sessão autenticada e consulta o status clínico diretamente na API. O colaborador pode cadastrar, consultar e atualizar sua ficha clínica. Os acessos às credenciais permanecem indisponíveis até a conclusão da respectiva integração.
+A área do colaborador utiliza informações reais da sessão autenticada e consulta o status clínico diretamente na API. O colaborador pode cadastrar, consultar e atualizar sua ficha clínica. O dashboard também apresenta a quantidade de credenciais ativas do vínculo selecionado e permite acessar seu gerenciamento.
 
 ## Arquitetura
 
@@ -54,7 +54,9 @@ flowchart TD
     C --> G[Services por domínio]
     C -.-> V[Validators / Zod]
     E --> G
-    G --> H[Cliente HTTP]
+    G --> H[Cliente HTTP autenticado]
+    G --> J[Cliente HTTP público emergencial]
+    J --> I
     H --> I[API REST VitalCode]
 ```
 
@@ -119,6 +121,18 @@ Componentes especializados, React Hook Form e Zod organizam a apresentação, o 
 
 Os dados clínicos não são armazenados no contexto global de autenticação nem no armazenamento local do navegador.
 
+### Credenciais emergenciais e crachá digital
+
+O colaborador gerencia até duas credenciais ativas por vínculo. A interface apresenta elegibilidade clínica, quantidade de credenciais, vagas disponíveis e histórico de revogações. A API determina as permissões e o limite de emissão.
+
+Na emissão, o crachá apresenta nome, papel, cargo, empresa e QR Code, sem fotografia. O usuário pode baixar o crachá ou abrir a interface de impressão. O token original é disponibilizado somente na emissão; a listagem posterior retorna metadados. A perda do crachá exige revogação e nova emissão.
+
+### Consulta pública emergencial
+
+A página pública consome `GET /emergency/:token` sem autenticação JWT e sem depender do vínculo selecionado. Exibe identificação, tipo sanguíneo, alergias, medicamentos, condições de saúde, cirurgias e contato de emergência, sem exigir expansão de seções para leitura clínica. Os dados são autodeclarados, não verificados clinicamente.
+
+O módulo utiliza cliente Axios independente, cancelamento de requisições e isolamento dos estados na troca de token. A interface trata carregamento, indisponibilidade, erros HTTP e falhas de conexão, permitindo nova tentativa quando apropriado.
+
 ### Centralização da comunicação HTTP
 
 Os services encapsulam a comunicação com a API. A organização por domínio reduz o acoplamento entre páginas e contratos HTTP, enquanto o cliente compartilhado centraliza a infraestrutura de comunicação.
@@ -170,6 +184,8 @@ As logos utilizadas na navegação direcionam para a página institucional por m
 | `/admin/invitations` | Administrador |
 | `/employee/dashboard` | Colaborador |
 | `/employee/clinical-profile` | Colaborador |
+| Gerenciamento de credenciais do colaborador | Colaborador — vínculo ativo |
+| Consulta emergencial por token | Público — condicionado à validação da API |
 
 As rotas administrativas e do colaborador exigem um vínculo ativo com o papel correspondente.
 
@@ -189,6 +205,7 @@ vitalcode-frontend/
 │   │   │   ├── ClinicalInformationField.jsx
 │   │   │   └── ClinicalProfileStatus.jsx
 │   │   ├── common/
+│   │   ├── emergency/
 │   │   ├── employee/
 │   │   ├── landing/
 │   │   └── ui/
@@ -204,6 +221,8 @@ vitalcode-frontend/
 │   │   ├── employee/
 │   │   │   ├── EmployeeClinicalProfilePage.jsx
 │   │   │   └── EmployeeDashboardPage.jsx
+│   │   ├── emergency/
+│   │   │   └── EmergencyPage.jsx
 │   │   └── public/
 │   ├── routes/
 │   ├── services/
@@ -212,10 +231,14 @@ vitalcode-frontend/
 │   │   │   └── clinicalProfileService.js
 │   │   ├── companies/
 │   │   ├── employees/
+│   │   ├── emergency/
+│   │   │   └── emergencyService.js
 │   │   ├── invitations/
 │   │   └── api.js
 │   ├── styles/
 │   ├── utils/
+│   │   └── emergency/
+│   │       └── emergencyFormatters.js
 │   ├── validators/
 │   │   ├── auth/
 │   │   ├── clinical/
@@ -281,6 +304,9 @@ Acesse a URL apresentada pelo Vite no terminal.
 - Titularidade clínica determinada pela identidade autenticada na API.
 - Ausência de persistência de conteúdo clínico no armazenamento local do navegador.
 - Validação de entrada na interface, complementada pela validação obrigatória da API.
+- Cliente HTTP público independente da sessão autenticada.
+- Redução da exposição de tokens por política de referência; proteção de logs e URLs no deploy ainda necessária.
+- Dados emergenciais não devem ser persistidos no armazenamento local.
 
 Variáveis expostas ao cliente pelo Vite não são secretas. Segredos JWT, credenciais de banco e chaves privadas pertencem exclusivamente ao backend. Tokens de convite e credenciais emergenciais devem ser tratados como informações sensíveis e não incluídos em logs ou exemplos públicos.
 
@@ -307,6 +333,9 @@ A validação atual combina ESLint, build de produção e testes funcionais manu
 | Completude clínica | Transições de status e integração com os dashboards. |
 | Segurança clínica | Autenticação obrigatória, isolamento entre usuários e restrição de conteúdo no ambiente administrativo. |
 | Recuperação clínica | Indisponibilidade da API, recuperação do carregamento e prevenção de submissões simultâneas pelo formulário. |
+| Credenciais | Elegibilidade, emissão, limite, revogação, histórico, cargo e integração com dashboard. |
+| Crachá | Download e prévia de impressão; impressão física pendente. |
+| Consulta emergencial | Acesso público, atualização dos dados, integração com API e tratamento de erros, conforme testes manuais relatados. |
 | Proteção de rotas | Restrições de acesso entre os ambientes administrativo e do colaborador. |
 | Responsividade | Navegação e utilização dos ambientes autenticados em dispositivos móveis. |
 | Refatoração | Resolução de imports e build após reorganização dos domínios. |
@@ -337,13 +366,15 @@ A suíte automatizada de testes de componentes e integração, os testes ponta a
 - [x] Cadastro progressivo, consulta e atualização da ficha clínica.
 - [x] Integração dos indicadores de completude clínica ao dashboard.
 
+- [x] Emissão, acompanhamento e revogação de credenciais por vínculo.
+- [x] Geração, download e interface de impressão do crachá sem fotografia.
+- [x] Consulta pública emergencial.
+
 ### Próximas etapas
 
-- [ ] Emissão, visualização e revogação de credenciais usuais e reservas.
-- [ ] Geração e download do crachá digital com QR Code.
-- [ ] Consulta pública emergencial.
 - [ ] Integração do desligamento de colaboradores.
-- [ ] Upload de fotos e evolução dos dados pessoais.
+- [ ] Impressão física e leitura do QR Code impresso.
+- [ ] Homologação geral e validação em ambiente publicado.
 - [ ] Otimização de bundles, carregamento sob demanda e acessibilidade.
 - [ ] Homologação de cenários adicionais de falha e recuperação.
 - [ ] Proteção contra saída do formulário clínico com alterações não salvas.

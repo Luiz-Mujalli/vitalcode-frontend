@@ -14,6 +14,7 @@ import ProtectedRoute from './ProtectedRoute';
 
 import HomePage from '../pages/public/HomePage';
 import NotFoundPage from '../pages/public/NotFoundPage';
+import EmergencyPage from '../pages/emergency/EmergencyPage';
 
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterCompanyPage from '../pages/auth/RegisterCompanyPage';
@@ -40,6 +41,18 @@ function AppRoutes() {
     return (
 
         <Routes>
+
+            {/* Emergency Routes */}
+
+            <Route
+                path="/emergency/:token"
+                element={<EmergencyPage />}
+            />
+
+            <Route
+                path="/emergency"
+                element={<EmergencyPage />}
+            />
 
             {/* Institutional Routes */}
 
