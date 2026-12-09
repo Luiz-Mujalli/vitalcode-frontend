@@ -122,7 +122,7 @@ function SelectCompanyPage() {
 
             {/* Header */}
 
-            <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-6">
+            <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-6 vc-fade-down">
 
                 <Logo size="w-28 sm:w-36" />
 
@@ -156,7 +156,7 @@ function SelectCompanyPage() {
 
                 {/* Page Header */}
 
-                <div className="mb-10 flex flex-col items-center text-center">
+                <div className="mb-10 flex flex-col items-center text-center vc-fade-in">
 
                     <div className="mb-6 flex size-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg">
 
@@ -195,7 +195,7 @@ function SelectCompanyPage() {
 
                 <div className="flex flex-col gap-4">
 
-                    {memberships.map((membership) => {
+                    {memberships.map((membership, index) => {
 
                         const isAdmin =
                             membership.role === 'admin';
@@ -210,56 +210,61 @@ function SelectCompanyPage() {
 
                         return (
 
-                            <button
+                            <div
                                 key={membership.id}
-                                type="button"
-                                onClick={() =>
-                                    handleSelectMembership(
-                                        membership.id
-                                    )
-                                }
-                                className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-border bg-surface p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-teal hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-teal sm:gap-5 sm:p-6"
+                                className="vc-fade-up"
+                                style={{ animationDelay: `${Math.min(index, 4) * 80}ms` }}
                             >
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleSelectMembership(
+                                            membership.id
+                                        )
+                                    }
+                                    className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-border bg-surface p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-teal hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-teal sm:gap-5 sm:p-6"
+                                >
 
-                                {/* Company Icon */}
+                                    {/* Company Icon */}
 
-                                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-teal/10 text-brand-teal sm:size-16">
+                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-teal/10 text-brand-teal sm:size-16">
 
-                                    <Building2 size={28} />
-
-                                </div>
-
-                                {/* Company Information */}
-
-                                <div className="min-w-0 flex-1">
-
-                                    <h2 className="wrap-break-word text-base font-bold text-brand-navy sm:text-lg">
-
-                                        {membership.company_name}
-
-                                    </h2>
-
-                                    <div className="mt-2 flex items-center gap-2 text-sm text-muted">
-
-                                        <RoleIcon
-                                            size={16}
-                                            className="shrink-0 text-brand-teal"
-                                        />
-
-                                        {roleLabel}
+                                        <Building2 size={28} />
 
                                     </div>
 
-                                </div>
+                                    {/* Company Information */}
 
-                                {/* Navigation Icon */}
+                                    <div className="min-w-0 flex-1">
 
-                                <ArrowRight
-                                    size={22}
-                                    className="shrink-0 text-brand-teal transition-transform group-hover:translate-x-1"
-                                />
+                                        <h2 className="wrap-break-word text-base font-bold text-brand-navy sm:text-lg">
 
-                            </button>
+                                            {membership.company_name}
+
+                                        </h2>
+
+                                        <div className="mt-2 flex items-center gap-2 text-sm text-muted">
+
+                                            <RoleIcon
+                                                size={16}
+                                                className="shrink-0 text-brand-teal"
+                                            />
+
+                                            {roleLabel}
+
+                                        </div>
+
+                                    </div>
+
+                                    {/* Navigation Icon */}
+
+                                    <ArrowRight
+                                        size={22}
+                                        className="shrink-0 text-brand-teal transition-transform group-hover:translate-x-1"
+                                    />
+
+                                </button>
+                            </div>
 
                         );
 
@@ -269,7 +274,7 @@ function SelectCompanyPage() {
 
                 {/* Personal Invitations */}
 
-                <div className="mt-8 border-t border-border pt-6 text-center">
+                <div className="mt-8 border-t border-border pt-6 text-center vc-fade-in">
 
                     <p className="mb-4 text-sm text-muted">
 

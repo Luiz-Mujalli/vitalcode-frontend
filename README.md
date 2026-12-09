@@ -17,9 +17,50 @@ A solução integra vínculos profissionais, fichas clínicas individuais e cred
 
 A aplicação é organizada por responsabilidades e domínios, com componentes reutilizáveis, gerenciamento centralizado de sessão e navegação condicionada ao vínculo empresarial.
 
-**Status:** fluxos centrais do MVP implementados, integrados à API e validados funcionalmente em ambiente local. A homologação geral, a impressão física, o deploy e a integração administrativa complementar de desligamento permanecem pendentes.
+**Status:** projeto de portfólio concluído no escopo de desenvolvimento, com fluxos centrais integrados e validados funcionalmente em ambiente local. Destinado à demonstração com dados fictícios.
 
 **API:** [VitalCode | Backend](https://github.com/Luiz-Mujalli/vitalcode-backend).
+
+## Demonstração da aplicação
+
+Capturas da interface implementada, em ambiente local de demonstração. As telas ilustram os fluxos institucionais, de autenticação, gestão empresarial e consulta emergencial.
+
+### Landing Page
+
+![Landing Page da VitalCode em desktop](docs/screenshots/landing-page-desktop.webp)
+
+### Ambientes autenticados
+
+**Dashboard administrativo**
+
+![Dashboard administrativo](docs/screenshots/admin-dashboard.webp)
+
+**Dashboard do colaborador**
+
+![Dashboard do colaborador](docs/screenshots/employee-dashboard.webp)
+
+### Credencial digital e consulta emergencial
+
+![Gerenciamento da credencial digital](docs/screenshots/digital-credential.webp)
+
+<p align="center">
+  <img src="docs/screenshots/emergency-page.webp" alt="Consulta pública emergencial em desktop" width="75%" />
+</p>
+
+### Autenticação e cadastro empresarial
+
+| Login | Cadastro empresarial |
+| --- | --- |
+| ![Página de login](docs/screenshots/login-page-desktop.webp) | ![Cadastro empresarial](docs/screenshots/register-company.webp) |
+
+### Experiência mobile
+
+<p align="center">
+  <img src="docs/screenshots/landing-page-mobile.webp" alt="Landing Page mobile" width="35%" />
+  <img src="docs/screenshots/emergency-page-mobile.webp" alt="Consulta emergencial mobile" width="35%" />
+</p>
+
+As capturas têm finalidade ilustrativa. A demonstração deve utilizar exclusivamente dados fictícios.
 
 ## Funcionalidades
 
@@ -36,11 +77,18 @@ A aplicação é organizada por responsabilidades e domínios, com componentes r
 | Ficha clínica | Cadastro progressivo, consulta, edição, validação e acompanhamento dinâmico de completude. | Implementado |
 | Credenciais emergenciais | Emissão, acompanhamento e revogação de até duas credenciais por vínculo, download e impressão do crachá. | Implementado |
 | Consulta emergencial | Visualização pública das informações autorizadas por token. | Implementado |
-| Gestão de vínculos | Integração do desligamento de colaboradores e seus efeitos. | Planejado |
 
 Os estados acima referem-se exclusivamente ao frontend; funcionalidades disponíveis na API não implicam integração concluída na interface.
 
 A área do colaborador utiliza informações reais da sessão autenticada e consulta o status clínico diretamente na API. O colaborador pode cadastrar, consultar e atualizar sua ficha clínica. O dashboard também apresenta a quantidade de credenciais ativas do vínculo selecionado e permite acessar seu gerenciamento.
+
+## Animações e experiência visual
+
+A infraestrutura de movimento utiliza CSS nativo em `src/styles/animations.css`, com tokens de duração, distância e easing, classes reutilizáveis de entrada e atrasos escalonados. O hook `src/hooks/useScrollReveal.js` utiliza `IntersectionObserver` para revelar elementos durante a rolagem, incluindo elementos responsivos inicialmente ocultos.
+
+A landing page possui entradas animadas e transições de opacidade nos carrosséis mobile. As telas de autenticação utilizam animações de entrada; os layouts autenticados preservam sidebar e cabeçalho durante a navegação, animando o conteúdo principal conforme o `pathname`. Botões e modais de credenciais possuem feedback visual. A preferência `prefers-reduced-motion` é respeitada pelas classes de animação. A consulta pública emergencial prioriza a leitura imediata, sem animações de entrada.
+
+A revisão local incluiu responsividade, navegação por teclado, regressão funcional, ESLint e build. A integração HTTP no preview de produção não foi confirmada; o teste local funcional foi realizado no ambiente de desenvolvimento.
 
 ## Arquitetura
 
@@ -305,7 +353,7 @@ Acesse a URL apresentada pelo Vite no terminal.
 - Ausência de persistência de conteúdo clínico no armazenamento local do navegador.
 - Validação de entrada na interface, complementada pela validação obrigatória da API.
 - Cliente HTTP público independente da sessão autenticada.
-- Redução da exposição de tokens por política de referência; proteção de logs e URLs no deploy ainda necessária.
+- Redução da exposição de tokens por política de referência; proteção de logs e URLs como requisito de hospedagem.
 - Dados emergenciais não devem ser persistidos no armazenamento local.
 
 Variáveis expostas ao cliente pelo Vite não são secretas. Segredos JWT, credenciais de banco e chaves privadas pertencem exclusivamente ao backend. Tokens de convite e credenciais emergenciais devem ser tratados como informações sensíveis e não incluídos em logs ou exemplos públicos.
@@ -334,52 +382,16 @@ A validação atual combina ESLint, build de produção e testes funcionais manu
 | Segurança clínica | Autenticação obrigatória, isolamento entre usuários e restrição de conteúdo no ambiente administrativo. |
 | Recuperação clínica | Indisponibilidade da API, recuperação do carregamento e prevenção de submissões simultâneas pelo formulário. |
 | Credenciais | Elegibilidade, emissão, limite, revogação, histórico, cargo e integração com dashboard. |
-| Crachá | Download e prévia de impressão; impressão física pendente. |
+| Crachá | Download e prévia de impressão. |
 | Consulta emergencial | Acesso público, atualização dos dados, integração com API e tratamento de erros, conforme testes manuais relatados. |
 | Proteção de rotas | Restrições de acesso entre os ambientes administrativo e do colaborador. |
 | Responsividade | Navegação e utilização dos ambientes autenticados em dispositivos móveis. |
 | Refatoração | Resolução de imports e build após reorganização dos domínios. |
 | Qualidade estática | Execução de ESLint e build de produção. |
 
-A homologação de cenários adicionais de falha na comunicação HTTP e sincronização da sessão permanece prevista para a etapa final de testes.
+## Escopo da demonstração
 
-A suíte automatizada de testes de componentes e integração, os testes ponta a ponta e a integração contínua fazem parte da evolução do projeto. A validação local não equivale a uma auditoria de segurança.
-
-## Roadmap
-
-### Implementado
-
-- [x] Interface institucional e identidade visual.
-- [x] Cadastro empresarial e autenticação.
-- [x] Gerenciamento de sessão e proteção de rotas.
-- [x] Seleção e troca de contexto empresarial.
-- [x] Layout e dashboard administrativo.
-- [x] Listagem e pesquisa de colaboradores.
-- [x] Emissão e gerenciamento administrativo de convites.
-- [x] Cadastro por convite.
-- [x] Listagem, aceitação e recusa de convites recebidos.
-- [x] Sincronização da sessão após atualização de vínculos.
-- [x] Layout e dashboard funcional do colaborador.
-- [x] Acesso aos convites pessoais nos ambientes autenticados.
-
-- [x] Navegação para a página institucional pelas logos.
-- [x] Cadastro progressivo, consulta e atualização da ficha clínica.
-- [x] Integração dos indicadores de completude clínica ao dashboard.
-
-- [x] Emissão, acompanhamento e revogação de credenciais por vínculo.
-- [x] Geração, download e interface de impressão do crachá sem fotografia.
-- [x] Consulta pública emergencial.
-
-### Próximas etapas
-
-- [ ] Integração do desligamento de colaboradores.
-- [ ] Impressão física e leitura do QR Code impresso.
-- [ ] Homologação geral e validação em ambiente publicado.
-- [ ] Otimização de bundles, carregamento sob demanda e acessibilidade.
-- [ ] Homologação de cenários adicionais de falha e recuperação.
-- [ ] Proteção contra saída do formulário clínico com alterações não salvas.
-- [ ] Testes automatizados, integração contínua e deploy com HTTPS.
-- [ ] Evolução dos controles de segurança e privacidade.
+O desligamento de colaboradores é suportado pela API, sem interface administrativa correspondente neste escopo. A validação é manual e não constitui auditoria de segurança.
 
 ## Documentação técnica
 

@@ -127,7 +127,7 @@ export default function CredentialRevokeDialog({
             onCancel={handleCancel}
             aria-labelledby="credential-revoke-title"
             aria-describedby="credential-revoke-description"
-            className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60"
+            className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 vc-dialog-entry"
         >
 
             <div className="p-5 sm:p-6">

@@ -48,7 +48,7 @@ import registerCompanySchema from '../../validators/companies/registerCompanySch
 
 import getAuthenticatedRoute from '../../utils/getAuthenticatedRoute';
 
-import workerTransparentImage from '../../assets/images/worker-vitalcode-transparent.webp';
+// import workerTransparentImage from '../../assets/images/worker-vitalcode-transparent.webp';
 
 // =====================================================================================
 // Section Data
@@ -343,68 +343,83 @@ function RegisterCompanyPage() {
                 aria-hidden="true"
                 viewBox="0 0 1440 1000"
                 preserveAspectRatio="xMaxYMax slice"
-                className="pointer-events-none absolute inset-0 h-full w-full text-brand-teal"
+                className="
+                    pointer-events-none absolute
+                    inset-0 h-full w-full
+                "
             >
+
+                <defs>
+
+                    <linearGradient
+                        id="company-background-gradient"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="1"
+                    >
+
+                        <stop
+                            offset="0%"
+                            stopColor="var(--color-brand-navy)"
+                        />
+
+                        <stop
+                            offset="100%"
+                            stopColor="var(--color-brand-teal)"
+                        />
+
+                    </linearGradient>
+
+                </defs>
 
                 {/* Outer Curve */}
 
                 <path
-                    d="M-200 1200 C400 900 650 350 1550 -100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="130"
-                    opacity="0.045"
+                    d="M-100 1100 C450 1100 850 300 1440 220 V1100 Z"
+                    fill="var(--color-brand-teal)"
+                    fillOpacity="0.07"
                 />
 
                 {/* Middle Curve */}
 
                 <path
-                    d="M-100 1250 C450 950 750 450 1550 50"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="90"
-                    opacity="0.065"
+                    d="M100 1100 C600 1050 1000 420 1440 360 V1100 Z"
+                    fill="var(--color-brand-teal)"
+                    fillOpacity="0.10"
                 />
 
                 {/* Inner Curve */}
 
                 <path
-                    d="M0 1300 C550 1000 850 550 1550 200"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="55"
-                    opacity="0.085"
+                    d="M350 1100 C850 1000 1150 560 1440 500 V1100 Z"
+                    fill="url(#company-background-gradient)"
+                    className="hidden sm:block"
                 />
 
             </svg>
 
-            {/* Desktop Decorative Background */}
-
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-0 bottom-0 hidden h-[65%] w-full bg-brand-gradient min-[640px]:block"
-                style={{
-                    clipPath:
-                        'ellipse(90% 100% at 100% 100%)'
-                }}
-            />
-
             {/* Page Header */}
 
-            <header className="relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-4 py-5 sm:px-8 min-[1700px]:px-12">
+            <header className="relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-4 py-5 sm:px-8 min-[1700px]:px-12 vc-fade-down">
 
-                <Link
-                    to="/"
+                <Logo
+                    size="w-24 sm:w-32"
                     className="shrink-0"
-                >
-
-                    <Logo size="w-24 sm:w-32" />
-
-                </Link>
+                />
 
                 <Button
                     to="/login"
-                    className="px-3! text-xs uppercase sm:px-6! sm:text-sm"
+                    className="
+                        shrink-0 whitespace-nowrap
+                        text-center uppercase
+                        px-3! py-2.5!
+                        text-[10px]
+                        min-[352px]:px-4!
+                        min-[352px]:text-xs
+                        sm:px-6! sm:py-3!
+                        sm:text-sm
+                    "
                 >
                     Acessar plataforma
                 </Button>
@@ -421,7 +436,7 @@ function RegisterCompanyPage() {
 
                     {/* Institutional Content */}
 
-                    <div className="relative z-10 max-w-lg pt-8">
+                    <div className="relative z-10 max-w-lg pt-8 vc-fade-right">
 
                         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
 
@@ -483,23 +498,11 @@ function RegisterCompanyPage() {
 
                     </div>
 
-                    {/* Institutional Image */}
-
-                    <div className="relative mt-8 min-h-[340px] flex-1">
-
-                        <img
-                            src={workerTransparentImage}
-                            alt="Colaborador utilizando o crachá VitalCode"
-                            className="pointer-events-none absolute inset-0 h-full w-full origin-bottom scale-[1.4] object-contain object-bottom"
-                        />
-
-                    </div>
-
                 </section>
 
                 {/* Registration Panel */}
 
-                <section className="min-w-0 min-[1500px]:pb-12">
+                <section className="min-w-0 min-[1500px]:pb-12 vc-fade-up">
 
                     <Card className="relative mx-auto w-full max-w-[900px] rounded-3xl! p-5! shadow-xl sm:p-8! lg:p-10!">
 

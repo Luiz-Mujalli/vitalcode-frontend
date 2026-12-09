@@ -1,0 +1,223 @@
+/* ===================================================================================== */
+/* Animation Tokens */
+
+:root {
+    --animation-duration-fast: 200ms;
+    --animation-duration-normal: 300ms;
+    --animation-duration-slow: 450ms;
+    --animation-duration-reveal: 500ms;
+    --animation-duration-hero: 600ms;
+
+    --animation-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --animation-distance: 24px;
+}
+
+/* ===================================================================================== */
+/* Fade In */
+
+@keyframes vc-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ===================================================================================== */
+/* Fade Up */
+
+@keyframes vc-fade-up {
+    from {
+        opacity: 0;
+        translate: 0 var(--animation-distance);
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* ===================================================================================== */
+/* Fade Right */
+
+@keyframes vc-fade-right {
+    from {
+        opacity: 0;
+        translate: calc(var(--animation-distance) * -1) 0;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* ===================================================================================== */
+/* Fade Left */
+
+@keyframes vc-fade-left {
+    from {
+        opacity: 0;
+        translate: var(--animation-distance) 0;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* ===================================================================================== */
+/* Scale In */
+
+@keyframes vc-scale-in {
+    from {
+        opacity: 0;
+        scale: 0.97;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+/* ===================================================================================== */
+/* Animation Utilities */
+
+.vc-fade-in {
+    animation: vc-fade-in var(--animation-duration-normal) var(--animation-easing) both;
+}
+
+.vc-fade-up {
+    animation: vc-fade-up var(--animation-duration-slow) var(--animation-easing) both;
+}
+
+.vc-fade-right {
+    animation: vc-fade-right var(--animation-duration-hero) var(--animation-easing) both;
+}
+
+.vc-fade-left {
+    animation: vc-fade-left var(--animation-duration-hero) var(--animation-easing) both;
+}
+
+.vc-scale-in {
+    animation: vc-scale-in var(--animation-duration-fast) var(--animation-easing) both;
+}
+
+/* ===================================================================================== */
+/* Animation Delays */
+
+.vc-delay-1 {
+    animation-delay: 80ms;
+}
+
+.vc-delay-2 {
+    animation-delay: 160ms;
+}
+
+.vc-delay-3 {
+    animation-delay: 240ms;
+}
+
+.vc-delay-4 {
+    animation-delay: 320ms;
+}
+
+.vc-delay-5 {
+    animation-delay: 400ms;
+}
+
+/* ===================================================================================== */
+/* Scroll Reveal */
+
+.vc-reveal[data-reveal-state="pending"] {
+    opacity: 0;
+    translate: 0 var(--animation-distance);
+}
+
+.vc-reveal[data-reveal-state="visible"] {
+    animation: vc-fade-up var(--animation-duration-reveal) var(--animation-easing) both;
+}
+
+/* ===================================================================================== */
+/* Keyboard Navigation */
+
+.vc-reveal[data-reveal-state="pending"]:focus-within {
+    opacity: 1;
+    translate: none;
+}
+
+/* ===================================================================================== */
+/* Fade Down */
+
+@keyframes vc-fade-down {
+    from {
+        opacity: 0;
+        translate: 0 -16px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.vc-fade-down {
+    animation: vc-fade-down var(--animation-duration-hero) var(--animation-easing) both;
+}
+
+/* ===================================================================================== */
+/* Authenticated Layout and Dialog Entry */
+
+@keyframes vc-sidebar-entry {
+    from {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @media (min-width: 64rem) {
+        .vc-sidebar-entry {
+            animation: vc-sidebar-entry var(--animation-duration-normal) var(--animation-easing);
+        }
+    }
+
+    .vc-dialog-entry[open] {
+        animation: vc-scale-in var(--animation-duration-fast) var(--animation-easing);
+    }
+
+    .vc-dialog-entry[open]::backdrop {
+        animation: vc-fade-in var(--animation-duration-fast) var(--animation-easing);
+    }
+}
+
+/* ===================================================================================== */
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .vc-fade-in,
+    .vc-fade-down,
+    .vc-fade-up,
+    .vc-fade-right,
+    .vc-fade-left,
+    .vc-scale-in,
+    .vc-reveal[data-reveal-state="pending"],
+    .vc-reveal[data-reveal-state="visible"] {
+        animation: none !important;
+        opacity: 1 !important;
+        translate: none !important;
+        scale: none !important;
+    }
+
+}

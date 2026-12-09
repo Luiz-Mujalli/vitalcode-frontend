@@ -213,7 +213,7 @@ function BenefitsSection() {
 
                 {/* Introduction */}
 
-                <div>
+                <div className="vc-reveal">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/80">
                         Vantagens
                     </p>
@@ -245,7 +245,7 @@ function BenefitsSection() {
 
                 {/* Desktop Benefits */}
 
-                <div className="hidden min-w-0 gap-4 min-[1000px]:grid min-[1000px]:grid-cols-2 xl:grid-cols-3">
+                <div className="hidden min-w-0 gap-4 min-[1000px]:grid min-[1000px]:grid-cols-2 xl:grid-cols-3 vc-reveal">
 
                     {benefits.map((benefit) => (
                         <BenefitCard
@@ -258,7 +258,7 @@ function BenefitsSection() {
 
                 {/* Mobile Benefits Carousel */}
 
-                <div className="mx-auto w-full max-w-sm min-[1000px]:hidden">
+                <div className="mx-auto w-full max-w-sm min-[1000px]:hidden vc-reveal">
 
                     {/* Active Benefit */}
 
@@ -272,8 +272,8 @@ function BenefitsSection() {
                                 key={benefit.title}
                                 aria-hidden={activeBenefit !== index}
                                 className={`col-start-1 row-start-1 ${activeBenefit === index
-                                        ? 'visible'
-                                        : 'invisible'
+                                    ? 'visible vc-fade-in'
+                                    : 'invisible'
                                     }`}
                             >
                                 <BenefitCard benefit={benefit} />
@@ -321,8 +321,8 @@ function BenefitsSection() {
                                     >
                                         <span
                                             className={`size-2.5 rounded-full transition-colors ${activeBenefit === index
-                                                    ? 'bg-brand-accent'
-                                                    : 'bg-white/30'
+                                                ? 'bg-brand-accent'
+                                                : 'bg-white/30'
                                                 }`}
                                         />
                                     </button>

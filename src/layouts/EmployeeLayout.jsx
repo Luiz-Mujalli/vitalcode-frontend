@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import EmployeeSidebar from '../components/employee/EmployeeSidebar';
 import EmployeeHeader from '../components/employee/EmployeeHeader';
@@ -22,6 +22,7 @@ function EmployeeLayout() {
     // Authentication Context
 
     const { activeMembership } = useAuth();
+    const { pathname } = useLocation();
 
     // =================================================================================
     // Layout Content
@@ -45,7 +46,10 @@ function EmployeeLayout() {
                     onMenuClick={() => setIsSidebarOpen(true)}
                 />
 
-                <main className="mx-auto max-w-[1600px] px-5 py-6 sm:px-8">
+                <main
+                    key={pathname}
+                    className="mx-auto max-w-[1600px] px-5 py-6 sm:px-8 vc-fade-in"
+                >
 
                     <Outlet key={activeMembership.id} />
 

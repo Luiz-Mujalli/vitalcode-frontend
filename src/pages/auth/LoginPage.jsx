@@ -256,15 +256,11 @@ function LoginPage() {
 
                 {/* Institutional Content */}
 
-                <div className="relative z-10 flex w-full max-w-[1100px] flex-col justify-center px-12 py-12 xl:px-20">
+                <div className="relative z-10 flex w-full max-w-[1100px] flex-col justify-center px-12 py-12 xl:px-20 vc-fade-right">
 
-                    <Link
-                        to="/"
-                        className="mb-12 flex w-fit flex-col items-center"
-                    >
-                        <Logo size="w-40" />
-
-                    </Link>
+                    <div className="mb-12 w-40">
+                        <Logo size="w-full" />
+                    </div>
 
                     <h1 className="max-w-sm text-5xl font-extrabold leading-tight">
                         Sua saúde
@@ -352,19 +348,13 @@ function LoginPage() {
 
                 </svg>
 
-                <Card className="relative z-10 mx-auto w-full max-w-md shadow-xl">
+                <Card className="relative z-10 mx-auto w-full max-w-md shadow-xl vc-fade-up">
 
                     {/* Login Header */}
 
                     <div className="mb-8 flex flex-col items-center text-center">
 
-                        <Link
-                            to="/"
-                            className="flex flex-col items-center"
-                        >
-                            <Logo size="w-40" />
-
-                        </Link>
+                        <Logo size="w-40" />
 
                         <h2 className="mt-6 text-3xl font-extrabold">
                             Olá!

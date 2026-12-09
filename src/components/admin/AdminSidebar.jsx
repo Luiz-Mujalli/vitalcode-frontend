@@ -61,7 +61,7 @@ function AdminSidebar({ isOpen, onClose }) {
                     type="button"
                     aria-label="Fechar menu"
                     onClick={onClose}
-                    className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+                    className="fixed inset-0 z-40 bg-black/40 lg:hidden vc-fade-in"
                 />
 
             )}
@@ -73,7 +73,8 @@ function AdminSidebar({ isOpen, onClose }) {
                     fixed inset-y-0 left-0 z-50
                     flex w-64 flex-col overflow-hidden
                     bg-brand-navy text-white
-                    transition-transform duration-300
+                    transition-transform duration-300 motion-reduce:transition-none
+                    vc-sidebar-entry
                     lg:translate-x-0
                     ${isOpen
                         ? 'translate-x-0'

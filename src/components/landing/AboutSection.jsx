@@ -41,7 +41,7 @@ function AboutSection() {
         >
             <div className="mx-auto max-w-7xl px-6">
 
-                <div className="grid items-center gap-8 lg:grid-cols-2">
+                <div className="grid items-center gap-8 lg:grid-cols-2 vc-reveal">
 
                     <div>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
@@ -67,7 +67,7 @@ function AboutSection() {
 
                 </div>
 
-                <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 vc-reveal">
 
                     {highlights.map(({ icon: Icon, text }) => (
                         <div

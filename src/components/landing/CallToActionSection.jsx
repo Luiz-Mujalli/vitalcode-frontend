@@ -99,7 +99,7 @@ function CallToActionSection() {
 
                 {/* Content Container */}
 
-                <div className="relative z-10 mx-auto flex min-h-[440px] max-w-7xl flex-col justify-center px-6 py-16">
+                <div className="relative z-10 mx-auto flex min-h-[440px] max-w-7xl flex-col justify-center px-6 py-16 vc-reveal">
 
                     {/* Institutional Content */}
 
@@ -181,7 +181,7 @@ function CallToActionSection() {
 
                 {/* Content Container */}
 
-                <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-6 lg:flex-row lg:items-center">
+                <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-6 lg:flex-row lg:items-center vc-reveal">
 
                     <div>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/80">
@@ -207,10 +207,10 @@ function CallToActionSection() {
                     <Button
                         to="/register/company"
                         variant="secondary"
-                        className="shrink-0 bg-white! hover:bg-gray-200! transition-colors"
+                        className="shrink-0 bg-white! hover:bg-gray-200! transition-colors text-center max-[336px]:px-3! max-[336px]:text-sm"
                     >
                         Cadastrar minha empresa
-                        <ArrowRight size={18} />
+                        <ArrowRight size={18} className="shrink-0" />
                     </Button>
 
                 </div>

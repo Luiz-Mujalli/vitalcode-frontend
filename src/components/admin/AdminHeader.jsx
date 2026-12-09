@@ -18,7 +18,7 @@ function AdminHeader({ onMenuClick }) {
 
     return (
 
-        <header className="flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-4 sm:px-8">
+        <header className="flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-4 sm:px-8 vc-fade-in">
 
             {/* Mobile Menu */}
 

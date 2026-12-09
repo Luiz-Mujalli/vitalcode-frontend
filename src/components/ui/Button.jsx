@@ -32,7 +32,8 @@ function Button({
     const buttonClasses = `
         inline-flex items-center justify-center gap-2
         rounded-lg px-6 py-3
-        font-semibold transition-all
+        font-semibold transition-all duration-200 motion-reduce:transition-none
+        motion-safe:enabled:active:scale-[0.98]
         focus-visible:outline-2
         focus-visible:outline-offset-2
         focus-visible:outline-brand-teal
@@ -64,7 +65,7 @@ function Button({
             <Link
                 {...props}
                 to={to}
-                className={buttonClasses}
+                className={`${buttonClasses} motion-safe:active:scale-[0.98]`}
             >
                 {content}
             </Link>

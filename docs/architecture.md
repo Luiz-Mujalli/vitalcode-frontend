@@ -2,7 +2,7 @@
 
 ## 1. Escopo
 
-A aplicação React é a camada de apresentação da VitalCode. Consome a API REST e não acessa diretamente o banco de dados. Este documento distingue a arquitetura existente das decisões previstas para os próximos módulos.
+A aplicação React é a camada de apresentação da VitalCode. Consome a API REST e não acessa diretamente o banco de dados. Este documento descreve a arquitetura do escopo final implementado.
 
 A arquitetura atual contempla interfaces institucionais, autenticação, gerenciamento de sessão, seleção empresarial, ambientes administrativos e do colaborador, além dos fluxos de emissão, cadastro e gerenciamento de convites empresariais e gerenciamento da ficha clínica, credenciais emergenciais e consulta pública.
 
@@ -66,7 +66,7 @@ A rota `/my-invitations` exige autenticação, mas não exige vínculo empresari
 
 As rotas administrativas e do colaborador exigem um vínculo ativo com o papel correspondente.
 
-Nenhum controle no navegador substitui a autorização da API. O armazenamento local de sessão deve ser avaliado quanto à exposição a scripts maliciosos e à estratégia futura de autenticação.
+Nenhum controle no navegador substitui a autorização da API. O armazenamento local de sessão está sujeito à exposição a scripts maliciosos.
 
 ## 4. Integração HTTP e estados de interface
 
@@ -193,13 +193,11 @@ O dashboard consulta o status clínico em endpoint específico, sem carregar o c
 
 Indicadores clínicos e estados de credenciais não devem ser simulados como dados reais.
 
-### 6.4. Reutilização e evolução
+### 6.4. Reutilização
 
 Os layouts especializados compartilham componentes genéricos de interface, tokens visuais e o contexto de autenticação.
 
 A manutenção de componentes específicos para cada papel permite evoluir as responsabilidades de cada ambiente sem introduzir abstrações prematuras.
-
-A extração futura de componentes estruturais compartilhados poderá ser considerada conforme a evolução e a identificação de padrões efetivamente comuns.
 
 ## 7. Ficha clínica e credenciais emergenciais
 
@@ -333,21 +331,25 @@ Componentes de UI devem preservar consistência visual, estados de foco, rótulo
 
 Os ambientes administrativo e do colaborador utilizam a mesma identidade visual, com menus laterais adaptáveis a dispositivos móveis, cabeçalhos contextualizados e componentes de apresentação reutilizáveis.
 
-Funcionalidades ainda indisponíveis devem ser identificadas de maneira explícita, evitando direcionamentos para rotas inexistentes ou estados fictícios.
-
 Protótipos orientam a apresentação, mas não definem contratos de dados nem permissões.
 
 As logos utilizadas na navegação direcionam para a página institucional por meio do React Router, preservando a sessão autenticada. O formulário clínico utiliza agrupamento semântico, opções acessíveis por teclado, mensagens contextuais de validação e seções responsivas.
 
-## 9. Build e evolução
+### 8.1. Animações e experiência visual
+
+A infraestrutura de movimento utiliza CSS nativo em `src/styles/animations.css`, com tokens de duração, distância e easing, classes reutilizáveis de entrada e atrasos escalonados. O hook `src/hooks/useScrollReveal.js` utiliza `IntersectionObserver` para revelar elementos durante a rolagem, incluindo elementos responsivos inicialmente ocultos.
+
+A landing page possui entradas animadas e transições de opacidade nos carrosséis mobile. As telas de autenticação utilizam animações de entrada; os layouts autenticados preservam sidebar e cabeçalho durante a navegação, animando o conteúdo principal conforme o `pathname`. Botões e modais de credenciais possuem feedback visual. A preferência `prefers-reduced-motion` é respeitada pelas classes de animação. A consulta pública emergencial prioriza a leitura imediata, sem animações de entrada.
+
+A revisão local incluiu responsividade, navegação por teclado, regressão funcional, ESLint e build. A integração HTTP no preview de produção não foi confirmada; o teste local funcional foi realizado no ambiente de desenvolvimento.
+
+## 9. Build e hospedagem
 
 O Vite produz a distribuição estática em `dist/`. O código-fonte, lockfile e configurações são versionados; dependências instaladas, arquivos locais de ambiente e artefatos de build devem permanecer fora do Git.
 
 A validação atual utiliza análise estática com ESLint, build de produção e testes funcionais manuais em ambiente local.
 
-A evolução prevê carregamento de páginas sob demanda, análise do tamanho dos bundles, testes automatizados e integração contínua.
-
-O futuro deploy deverá utilizar HTTPS, configurar CORS e encaminhar rotas da SPA ao documento de entrada quando aplicável.
+A hospedagem requer HTTPS, configuração de CORS e encaminhamento de rotas da SPA ao documento de entrada quando aplicável.
 
 ## 10. Segurança e limites
 
@@ -391,11 +393,10 @@ A validação funcional realizada durante o desenvolvimento contempla:
 - Consulta pública, atualização, integração com API e estados de erro.
 - Análise estática e build de produção.
 
-Cenários adicionais de indisponibilidade da API, falhas de sincronização da sessão, concorrência e recuperação de operações, além da regressão integrada entre ficha clínica, credenciais e consulta emergencial, deverão integrar a homologação final. A impressão física e a leitura do QR Code impresso permanecem pendentes. A proteção contra saída do formulário com alterações não salvas permanece prevista como melhoria.
-
 Os testes manuais realizados não substituem testes automatizados, auditorias de segurança ou avaliações de conformidade.
 
 ## 12. Referências internas
 
 - [README do frontend](../README.md)
+- [Demonstração visual da aplicação](../README.md#demonstração-da-aplicação)
 - [VitalCode Backend](https://github.com/Luiz-Mujalli/vitalcode-backend)

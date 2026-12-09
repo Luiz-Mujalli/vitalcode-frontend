@@ -106,7 +106,7 @@ function HowItWorksSection() {
 
                 {/* Introduction */}
 
-                <div>
+                <div className="vc-reveal">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
                         Como funciona
                     </p>
@@ -139,7 +139,7 @@ function HowItWorksSection() {
 
                 {/* Desktop Steps */}
 
-                <div className="hidden min-w-0 gap-4 min-[1000px]:grid min-[1000px]:grid-cols-3">
+                <div className="hidden min-w-0 gap-4 min-[1000px]:grid min-[1000px]:grid-cols-3 vc-reveal">
 
                     {steps.map((step) => (
                         <StepCard
@@ -152,7 +152,7 @@ function HowItWorksSection() {
 
                 {/* Mobile Steps Carousel */}
 
-                <div className="mx-auto w-full max-w-sm min-[1000px]:hidden">
+                <div className="mx-auto w-full max-w-sm min-[1000px]:hidden vc-reveal">
 
                     {/* Active Step */}
 
@@ -160,7 +160,12 @@ function HowItWorksSection() {
                         aria-live="polite"
                         aria-atomic="true"
                     >
-                        <StepCard step={steps[activeStep]} />
+                        <div
+                            key={activeStep}
+                            className="vc-fade-in"
+                        >
+                            <StepCard step={steps[activeStep]} />
+                        </div>
                     </div>
 
                     {/* Carousel Navigation */}
@@ -203,8 +208,8 @@ function HowItWorksSection() {
                                     >
                                         <span
                                             className={`size-2.5 rounded-full transition-colors ${activeStep === index
-                                                    ? 'bg-brand-teal'
-                                                    : 'bg-border'
+                                                ? 'bg-brand-teal'
+                                                : 'bg-border'
                                                 }`}
                                         />
                                     </button>

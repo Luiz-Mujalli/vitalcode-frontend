@@ -330,12 +330,9 @@ function RegisterInvitedUserPage() {
 
                 <Card className="w-full max-w-md text-center shadow-xl">
 
-                    <Link
-                        to="/"
-                        className="flex justify-center"
-                    >
+                    <div className="flex justify-center">
                         <Logo size="w-40" />
-                    </Link>
+                    </div>
 
                     <div className="mx-auto mt-8 flex size-16 items-center justify-center rounded-full bg-danger/10">
 
@@ -439,25 +436,6 @@ function RegisterInvitedUserPage() {
                 }}
             />
 
-            {/* Page Header
-
-            <header className="relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-4 py-5 sm:px-8 min-[1700px]:px-12">
-
-                <Link
-                    to="/"
-                    className="shrink-0"
-                >
-                    <Logo size="w-24 sm:w-32" />
-                </Link>
-
-                <Button
-                    to="/login"
-                    className="px-3! text-xs uppercase sm:px-6! sm:text-sm"
-                >
-                    Acessar plataforma
-                </Button>
-
-            </header> */}
 
             {/* Content Container */}
 
@@ -469,7 +447,7 @@ function RegisterInvitedUserPage() {
 
                     {/* Institutional Content */}
 
-                    <div className="relative z-10 max-w-lg pt-8">
+                    <div className="relative z-10 max-w-lg pt-8 vc-fade-right">
 
                         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                             Cadastro de colaborador
@@ -543,7 +521,7 @@ function RegisterInvitedUserPage() {
 
                 {/* Registration Panel */}
 
-                <section className="min-w-0 min-[1500px]:pb-12">
+                <section className="min-w-0 min-[1500px]:pb-12 vc-fade-up">
 
                     <Card className="relative mx-auto w-full max-w-[800px] rounded-3xl! p-5! shadow-xl sm:p-8! lg:p-10!">
 

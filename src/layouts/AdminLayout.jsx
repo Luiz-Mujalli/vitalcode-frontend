@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import AdminSidebar from '../components/admin/AdminSidebar';
 import AdminHeader from '../components/admin/AdminHeader';
@@ -18,6 +18,7 @@ function AdminLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     const { activeMembership } = useAuth();
+    const { pathname } = useLocation();
 
     return (
 
@@ -38,7 +39,10 @@ function AdminLayout() {
                     onMenuClick={() => setIsSidebarOpen(true)}
                 />
 
-                <main className="mx-auto max-w-[1600px] px-5 py-6 sm:px-8">
+                <main
+                    key={pathname}
+                    className="mx-auto max-w-[1600px] px-5 py-6 sm:px-8 vc-fade-in"
+                >
 
                     <Outlet key={activeMembership.id} />
 
